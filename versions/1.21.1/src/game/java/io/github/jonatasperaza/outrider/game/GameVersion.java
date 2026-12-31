@@ -14,7 +14,6 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.neoforged.bus.api.IEventBus;
 
 /** The parts of the game that differ between supported versions. */
 final class GameVersion {
@@ -22,10 +21,6 @@ final class GameVersion {
             TicketType.create(OutriderMod.ID + ":ahead", Comparator.comparingLong(ChunkPos::toLong));
 
     private GameVersion() {
-    }
-
-    static void register(IEventBus modBus) {
-        // Ticket types are not in a registry in this version.
     }
 
     /** Call from the server thread, and {@link #release} the chunk once the future is done. */

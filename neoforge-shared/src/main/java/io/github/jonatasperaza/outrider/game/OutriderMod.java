@@ -20,7 +20,7 @@ public final class OutriderMod {
 
     public OutriderMod(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, OutriderConfig.SPEC);
-        GameVersion.register(modBus);
+        TicketTypes.register(modBus);
         NeoForge.EVENT_BUS.addListener(this::onStarted);
         NeoForge.EVENT_BUS.addListener(this::onStopping);
         NeoForge.EVENT_BUS.addListener(this::onTick);

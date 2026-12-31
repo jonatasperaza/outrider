@@ -33,7 +33,7 @@ def config = tasks.register('forgeConfig', Copy) {
 }
 
 sourceSets.main {
-    java.srcDirs rootProject.file('game-shared/src/main/java'), config
+    java.srcDirs rootProject.file('game-shared/src/main/java'), 'src/game/java', config
     resources.srcDir rootProject.file('game-shared/src/main/resources')
 }
 
