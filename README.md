@@ -4,7 +4,9 @@
 
 Server-side Minecraft mod that generates terrain while your server has time to spare, so it is there when players set off. Players don't need to install it.
 
-NeoForge, Minecraft 26.1.2 and 1.21.1. Early development, no release yet.
+![Minecraft 26.1.2 and 1.21.1](https://img.shields.io/badge/Minecraft-26.1.2_%7C_1.21.1-5aa83c)
+![NeoForge](https://img.shields.io/badge/Loader-NeoForge-c98f14)
+[![MIT license](https://img.shields.io/badge/License-MIT-6a4628)](LICENSE)
 
 ![The same elytra flight without and with Outrider](page/demo.webp)
 
@@ -30,6 +32,10 @@ It doesn't make generation faster. In our tests, a long flight with no time at b
 
 The land it prepares takes disk space: about 85 MB for each area where players settle, at the default radius.
 
+## Installation
+
+Outrider is in early development and has no release yet. Until then, [build it](#building) and put the jar for your Minecraft version in the server's `mods` folder. It works without any setup.
+
 ## Commands
 
 For operators.
@@ -41,7 +47,18 @@ For operators.
 | `/outrider idle <chunks>` | How far to generate around players who stay in one area. Default 32, 0 turns it off |
 | `/outrider map` | A map that shows it working: ahead of you in yellow, generating in red, ready in green, missing from your view in blue |
 
-Settings are in `config/outrider-common.toml`. Set `dryRun = true` to watch its choices without generating anything.
+## Configuration
+
+`config/outrider-common.toml`
+
+| Setting | Default | |
+|---|---|---|
+| `idleRadius` | 32 | How many chunks to fill around players who stay in one area. About 85 MB per area at 32, 340 MB at 64, 1.3 GB at 128 |
+| `maxChunks` | 32 | Most chunks generating at the same time |
+| `speedUpBelow` | 35 | Generate faster while the average tick is below this many milliseconds |
+| `slowDownAbove` | 45 | Generate slower while the average tick is above this many milliseconds |
+| `minFreeDiskGb` | 10 | Stop when the disk has less than this much space free |
+| `dryRun` | false | Choose chunks and report them in `/outrider status`, but generate nothing |
 
 ## Compatibility
 
@@ -49,6 +66,20 @@ Settings are in `config/outrider-common.toml`. Set `dryRun = true` to watch its 
 - **Terrain mods:** Outrider asks the game for chunks the normal way and nothing ticks inside them.
 - **[Better Chunk Loading](https://www.feed-the-mods.com/better-chunk-loading-mod/)** does a similar job. Use one or the other.
 - **Paper:** use [ViewDistanceTweaks](https://hangar.papermc.io/LucasTHCR/ViewDistanceTweaks) instead.
+
+## FAQ
+
+**Do players need it?** No. A NeoForge client without Outrider joins normally.
+
+**Does it keep chunks loaded?** No. It lets go of each chunk as soon as it is generated, and nothing ticks there until a player gets close.
+
+**Should I still use Chunky?** If you can pre-generate the whole map, do that. Outrider is for worlds without a border, new dimensions and disks that can't hold everything. It waits while Chunky is running.
+
+**Can I remove it later?** Yes. The terrain it generated is ordinary terrain and stays. NeoForge logs one line saying the mod is missing.
+
+## Reporting a problem
+
+Open an [issue](https://github.com/jonatasperaza/outrider/issues) with your Minecraft version, your modpack or mod list, what `/outrider status` says and the server's `latest.log`.
 
 ## Building
 
