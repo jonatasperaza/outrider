@@ -33,6 +33,8 @@ public final class Outrider {
     private final Set<ChunkKey> inFlight = new HashSet<>();
     private final LinkedHashSet<ChunkKey> finished = new LinkedHashSet<>();
     private long finishedCount;
+    private long travelTicks;
+    private long fullViewTicks;
     private int limit;
     private int turn;
 
@@ -76,7 +78,8 @@ public final class Outrider {
 
     public Status status() {
         int travellers = (int) scouts.values().stream().filter(Scout::isTravelling).count();
-        return new Status(throttle.brake(), limit, inFlight.size(), finishedCount, travellers);
+        return new Status(throttle.brake(), limit, inFlight.size(), finishedCount, travellers,
+                travelTicks == 0 ? Double.NaN : fullViewTicks / (double) travelTicks);
     }
 
     public Plan planFor(UUID player) {
@@ -94,7 +97,12 @@ public final class Outrider {
     private void followPlayers(ServerView server) {
         scouts.keySet().retainAll(server.players().stream().map(PlayerView::id).collect(Collectors.toSet()));
         for (PlayerView player : server.players()) {
-            scouts.computeIfAbsent(player.id(), id -> new Scout(settings)).follow(player, server.timeMillis());
+            Scout scout = scouts.computeIfAbsent(player.id(), id -> new Scout(settings));
+            scout.follow(player, server.timeMillis());
+            if (scout.isTravelling()) {
+                travelTicks++;
+                fullViewTicks += player.viewLoaded() ? 1 : 0;
+            }
         }
     }
 

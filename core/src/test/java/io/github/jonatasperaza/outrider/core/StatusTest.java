@@ -1,6 +1,7 @@
 package io.github.jonatasperaza.outrider.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -19,6 +20,22 @@ class StatusTest {
         assertEquals(server.inFlight(), status.inFlight());
         assertEquals(server.generated.size(), status.finished());
         assertEquals(Status.Brake.NONE, status.brake());
+    }
+
+    @Test
+    void tellsHowOftenTravellersSeeEverything() {
+        Simulation.Walker walker = server.player(20, 0);
+        server.player(0, 0).viewLoaded = false;
+        server.run(4);
+        assertTrue(Double.isNaN(server.outrider.status().fullViewShare()), "nobody has travelled yet");
+        server.run(4);
+        double before = server.outrider.status().fullViewShare();
+        assertEquals(1, before, "people who stay in one place don't count");
+        walker.viewLoaded = false;
+        server.run(20);
+        walker.viewLoaded = true;
+        server.run(17);
+        assertEquals(0.5, server.outrider.status().fullViewShare(), 0.03);
     }
 
     @Test

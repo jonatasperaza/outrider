@@ -18,7 +18,8 @@ Chunks are requested through the game's own chunk system and nothing ticks insid
 
 For operators:
 
-- `/outrider status`, `/outrider pause`, `/outrider resume`
+- `/outrider status` tells what it is doing and how much of their travel time players had everything in view loaded.
+- `/outrider pause`, `/outrider resume`
 - `/outrider idle <chunks>` sets how far to generate around players who stay in one area. The default is 32, about 85 MB per area. 0 turns it off.
 - `/outrider map` gives you a map that shows what lies ahead of you (yellow), what is generating (red), what is ready (green) and what is missing in your view (blue).
 

@@ -79,9 +79,11 @@ final class OutriderSession {
             case MEMORY -> "waiting for memory";
         };
         String mode = OutriderConfig.dryRun() ? " (dry run)" : "";
-        return "Outrider%s: %s. %d of %d chunks in progress, %d checked, %d generated, %d travelling. Idle radius: %d chunks.".formatted(mode,
+        String trips = Double.isNaN(status.fullViewShare()) ? ""
+                : " Travellers saw everything loaded %.0f%% of the time.".formatted(100 * status.fullViewShare());
+        return "Outrider%s: %s. %d of %d chunks in progress, %d checked, %d generated, %d travelling. Idle radius: %d chunks.%s".formatted(mode,
                 state, status.inFlight(), status.limit(), status.finished(), requests.generated(), status.travellers(),
-                OutriderConfig.idleRadius());
+                OutriderConfig.idleRadius(), trips);
     }
 
     private boolean needsGeneration(ChunkKey chunk) {
