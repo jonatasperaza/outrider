@@ -59,6 +59,6 @@ Tested on All the Mods 11 (Minecraft 26.1.2) and All the Mods 10 (1.21.1). View 
 
 The drop after 30 seconds is the flight leaving the prepared area.
 
-Outrider asks the game for chunks the normal way, so terrain mods generate their own terrain. Better Chunk Loading does a similar job; use one or the other.
+Outrider asks the game for chunks the normal way, so terrain mods generate their own terrain. Ground height on All the Mods 11 came out the same with and without it. Better Chunk Loading does a similar job; use one or the other.
 
 On Paper, use [ViewDistanceTweaks](https://hangar.papermc.io/LucasTHCR/ViewDistanceTweaks) instead.

@@ -34,7 +34,7 @@ The land it prepares takes disk space: about 85 MB for each area where players s
 
 ## Installation
 
-Outrider is in early development and has no release yet. Until then, [build it](#building) and put the jar for your Minecraft version in the server's `mods` folder. It works without any setup.
+Download the jar for your Minecraft version from [Releases](https://github.com/jonatasperaza/outrider/releases) and put it in the server's `mods` folder. It works without any setup.
 
 ## Commands
 
@@ -63,7 +63,7 @@ For operators.
 ## Compatibility
 
 - **[C2ME](https://modrinth.com/mod/c2me-neoforge)** and **[SuperChunk](https://github.com/TheProKnightGamer/SuperChunk)** generate chunks in parallel and Outrider decides which ones and when, so use one of them with it.
-- **Terrain mods:** Outrider asks the game for chunks the normal way and nothing ticks inside them.
+- **Terrain mods:** Outrider asks the game for chunks the normal way, so they generate their own terrain. On All the Mods 11 we compared the same land with and without it: ground height differed in 9 of 11,520 columns, the same as between two runs without Outrider. Trees, ores and stone patches vary a little from run to run either way.
 - **[Better Chunk Loading](https://www.feed-the-mods.com/better-chunk-loading-mod/)** does a similar job. Use one or the other.
 - **Paper:** use [ViewDistanceTweaks](https://hangar.papermc.io/LucasTHCR/ViewDistanceTweaks) instead.
 
