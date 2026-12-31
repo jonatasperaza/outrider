@@ -40,10 +40,10 @@ Download the jar for your Minecraft version from [Releases](https://github.com/j
 
 For operators.
 
-| Command | |
+| Command | What it does |
 |---|---|
 | `/outrider status` | What it is doing, and how much of their travel time players had everything in view loaded |
-| `/outrider pause`, `/outrider resume` | |
+| `/outrider pause`, `/outrider resume` | Stop and start it |
 | `/outrider idle <chunks>` | How far to generate around players who stay in one area. Default 32, 0 turns it off |
 | `/outrider map` | A map that shows it working: ahead of you in yellow, generating in red, ready in green, missing from your view in blue |
 
@@ -51,7 +51,7 @@ For operators.
 
 `config/outrider-common.toml`
 
-| Setting | Default | |
+| Setting | Default | What it does |
 |---|---|---|
 | `idleRadius` | 32 | How many chunks to fill around players who stay in one area. About 85 MB per area at 32, 340 MB at 64, 1.3 GB at 128 |
 | `maxChunks` | 32 | Most chunks generating at the same time |

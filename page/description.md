@@ -39,10 +39,10 @@ Put it in the server's `mods` folder. Players don't need it.
 
 For operators.
 
-| Command | |
+| Command | What it does |
 |---|---|
 | `/outrider status` | What it is doing, and how much of their travel time players had everything in view loaded |
-| `/outrider pause`, `/outrider resume` | |
+| `/outrider pause`, `/outrider resume` | Stop and start it |
 | `/outrider idle <chunks>` | How far to generate around players who stay in one area. Default 32, 0 turns it off |
 | `/outrider map` | A map that shows it working: ahead of you in yellow, generating in red, ready in green, missing from your view in blue |
 
