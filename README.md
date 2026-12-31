@@ -93,13 +93,13 @@ The table is from version 0.1.0. Version 0.2.0 needs less time at base: after tw
 
 ## FAQ
 
-**Do players need it?** No. A NeoForge client without Outrider joins normally.
+**Do players need it?** No. A NeoForge or Forge client without Outrider joins normally.
 
 **Does it keep chunks loaded?** No. It lets go of each chunk five seconds after generating it, and nothing ticks there until a player gets close.
 
 **Should I still use Chunky?** If you can pre-generate the whole map, do that. Outrider is for worlds without a border, new dimensions and disks that can't hold everything. It waits while Chunky is running.
 
-**Can I remove it later?** Yes. The terrain it generated is ordinary terrain and stays. NeoForge logs one line saying the mod is missing.
+**Can I remove it later?** Yes. The terrain it generated is ordinary terrain and stays. The game logs that the mod is missing.
 
 ## Reporting a problem
 
