@@ -74,7 +74,7 @@ public final class Outrider {
 
     private int idleLimit(long now) {
         long backlog = Math.round(pace.chunksPerSecond(now) * IDLE_BACKLOG_SECONDS);
-        return Math.clamp(backlog, settings.minIdleLimit(), settings.maxIdleLimit());
+        return (int) Math.max(settings.minIdleLimit(), Math.min(backlog, settings.maxIdleLimit()));
     }
 
     public void finished(ChunkKey chunk) {
@@ -83,7 +83,7 @@ public final class Outrider {
         finishedCount++;
         finished.add(chunk);
         if (finished.size() > REMEMBERED_CHUNKS) {
-            finished.removeFirst();
+            finished.remove(finished.iterator().next());
         }
     }
 

@@ -1,4 +1,4 @@
-package io.github.jonatasperaza.outrider.neoforge;
+package io.github.jonatasperaza.outrider.game;
 
 import com.mojang.logging.LogUtils;
 import io.github.jonatasperaza.outrider.core.ChunkKey;

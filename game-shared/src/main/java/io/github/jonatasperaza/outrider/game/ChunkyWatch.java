@@ -1,16 +1,15 @@
-package io.github.jonatasperaza.outrider.neoforge;
+package io.github.jonatasperaza.outrider.game;
 
 import com.mojang.logging.LogUtils;
 import java.lang.reflect.Method;
 import java.util.Collection;
-import net.neoforged.fml.ModList;
 import org.slf4j.Logger;
 
 /** Tells whether Chunky is generating. Uses reflection so that Outrider works without it. */
 final class ChunkyWatch {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    private boolean available = ModList.get().isLoaded("chunky");
+    private boolean available = OutriderMod.isLoaded("chunky");
 
     boolean isGenerating(Collection<String> dimensions) {
         if (!available) {

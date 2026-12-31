@@ -1,10 +1,11 @@
-package io.github.jonatasperaza.outrider.neoforge;
+package io.github.jonatasperaza.outrider.game;
 
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
@@ -35,6 +36,10 @@ final class GameVersion {
 
     static void release(ServerLevel level, ChunkPos position) {
         level.getChunkSource().removeTicketWithRadius(TICKET.get(), position, 0);
+    }
+
+    static double averageTickMillis(MinecraftServer server) {
+        return server.getAverageTickTimeNanos() / 1_000_000.0;
     }
 
     static String dimensionOf(Level level) {

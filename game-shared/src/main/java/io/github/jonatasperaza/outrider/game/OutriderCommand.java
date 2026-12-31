@@ -1,4 +1,4 @@
-package io.github.jonatasperaza.outrider.neoforge;
+package io.github.jonatasperaza.outrider.game;
 
 import static com.mojang.brigadier.arguments.IntegerArgumentType.getInteger;
 import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;

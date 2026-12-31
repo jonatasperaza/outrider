@@ -1,4 +1,4 @@
-package io.github.jonatasperaza.outrider.neoforge;
+package io.github.jonatasperaza.outrider.game;
 
 import io.github.jonatasperaza.outrider.core.Settings;
 import java.util.List;

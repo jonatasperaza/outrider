@@ -18,8 +18,12 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 21
     options.compilerArgs << '-Xlint:all'
+}
+
+// Minecraft 1.20.1 runs on Java 17.
+tasks.named('compileJava') {
+    options.release = 17
 }
 
 test {

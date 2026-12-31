@@ -1,4 +1,4 @@
-package io.github.jonatasperaza.outrider.neoforge;
+package io.github.jonatasperaza.outrider.game;
 
 import io.github.jonatasperaza.outrider.core.PlayerView;
 import io.github.jonatasperaza.outrider.core.ServerView;
@@ -47,7 +47,7 @@ final class ServerSensors {
                 .filter(player -> !player.isSpectator())
                 .map(player -> view(player, viewDistance))
                 .toList();
-        return new ServerView((long) (now / NANOS_PER_MILLI), server.getAverageTickTimeNanos() / NANOS_PER_MILLI, gap,
+        return new ServerView((long) (now / NANOS_PER_MILLI), GameVersion.averageTickMillis(server), gap,
                 heapAfterGc(), unsavedChunks(), players);
     }
 

@@ -21,8 +21,8 @@ dependencies {
 }
 
 sourceSets.main {
-    java.srcDir rootProject.file('neoforge-shared/src/main/java')
-    resources.srcDir rootProject.file('neoforge-shared/src/main/resources')
+    java.srcDirs rootProject.file('game-shared/src/main/java'), rootProject.file('neoforge-shared/src/main/java')
+    resources.srcDirs rootProject.file('game-shared/src/main/resources'), rootProject.file('neoforge-shared/src/main/resources')
 }
 
 neoForge {

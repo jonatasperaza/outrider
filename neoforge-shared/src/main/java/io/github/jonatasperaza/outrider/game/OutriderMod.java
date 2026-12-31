@@ -1,7 +1,8 @@
-package io.github.jonatasperaza.outrider.neoforge;
+package io.github.jonatasperaza.outrider.game;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
@@ -24,6 +25,10 @@ public final class OutriderMod {
         NeoForge.EVENT_BUS.addListener(this::onStopping);
         NeoForge.EVENT_BUS.addListener(this::onTick);
         NeoForge.EVENT_BUS.addListener(this::onRegisterCommands);
+    }
+
+    static boolean isLoaded(String mod) {
+        return ModList.get().isLoaded(mod);
     }
 
     private void onStarted(ServerStartedEvent event) {

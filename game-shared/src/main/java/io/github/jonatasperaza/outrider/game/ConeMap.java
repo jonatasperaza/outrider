@@ -1,4 +1,4 @@
-package io.github.jonatasperaza.outrider.neoforge;
+package io.github.jonatasperaza.outrider.game;
 
 import io.github.jonatasperaza.outrider.core.ChunkKey;
 import io.github.jonatasperaza.outrider.core.Outrider;
@@ -11,17 +11,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.SectionPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.MapColor.Brightness;
-import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 /**
@@ -45,7 +41,7 @@ final class ConeMap {
 
     private final MinecraftServer server;
     private final Outrider outrider;
-    private final Map<UUID, MapId> maps = new HashMap<>();
+    private final Map<UUID, DebugMap> maps = new HashMap<>();
     private final LinkedHashSet<ChunkKey> seen = new LinkedHashSet<>();
     private int ticks;
 
@@ -55,14 +51,7 @@ final class ConeMap {
     }
 
     void give(ServerPlayer player) {
-        ServerLevel level = (ServerLevel) player.level();
-        MapId id = maps.computeIfAbsent(player.getUUID(), uuid -> level.getFreeMapId());
-        // Locked, so the game does not draw terrain over it.
-        level.setMapData(id, MapItemSavedData.createForClient((byte) 0, true, level.dimension()));
-        ItemStack stack = new ItemStack(Items.FILLED_MAP);
-        stack.set(DataComponents.MAP_ID, id);
-        stack.set(DataComponents.CUSTOM_NAME, Component.literal("Outrider"));
-        player.getInventory().add(stack);
+        maps.computeIfAbsent(player.getUUID(), uuid -> DebugMap.create((ServerLevel) player.level())).give(player, "Outrider");
     }
 
     void tick(String status) {
@@ -70,19 +59,15 @@ final class ConeMap {
             return;
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            MapId id = maps.get(player.getUUID());
-            if (id != null && (isMap(player.getMainHandItem(), id) || isMap(player.getOffhandItem(), id))) {
+            DebugMap map = maps.get(player.getUUID());
+            if (map != null && (map.is(player.getMainHandItem()) || map.is(player.getOffhandItem()))) {
                 Plan plan = outrider.planFor(player.getUUID());
-                draw(((ServerLevel) player.level()).getMapData(id), player, plan);
+                draw(map.data((ServerLevel) player.level()), player, plan);
                 String cone = plan.ahead().isEmpty() ? ""
                         : "%.0f m/s, %d chunks ahead. ".formatted(plan.speed(), plan.ahead().size());
                 GameVersion.showAboveHotbar(player, Component.literal(cone + status));
             }
         }
-    }
-
-    private static boolean isMap(ItemStack stack, MapId id) {
-        return id.equals(stack.get(DataComponents.MAP_ID));
     }
 
     private void draw(MapItemSavedData map, ServerPlayer player, Plan plan) {
@@ -113,7 +98,7 @@ final class ConeMap {
             }
         }
         while (seen.size() > REMEMBERED_CHUNKS) {
-            seen.removeFirst();
+            seen.remove(seen.iterator().next());
         }
     }
 
@@ -148,7 +133,7 @@ final class ConeMap {
                 maxZ = Math.max(maxZ, chunk.z());
             }
             int side = Math.max(maxX - minX, maxZ - minZ) + 2;
-            return new Frame((minX + maxX) / 2, (minZ + maxZ) / 2, Math.clamp(SIZE / side, 1, MAX_PIXELS_PER_CHUNK));
+            return new Frame((minX + maxX) / 2, (minZ + maxZ) / 2, Math.max(1, Math.min(SIZE / side, MAX_PIXELS_PER_CHUNK)));
         }
 
         int chunkX(int pixel) {

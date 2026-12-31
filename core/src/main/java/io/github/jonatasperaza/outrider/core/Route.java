@@ -18,7 +18,7 @@ record Route(double speed, double angle, double turnRate) {
     private static final double DELAY_SECONDS = 2.5;
 
     static Route of(Motion motion) {
-        double measured = Math.clamp(motion.turnRate(), -MAX_TURN_RATE, MAX_TURN_RATE);
+        double measured = Math.max(-MAX_TURN_RATE, Math.min(motion.turnRate(), MAX_TURN_RATE));
         double turnRate = measured * measured * measured / (measured * measured + WOBBLE * WOBBLE);
         double angle = Math.atan2(motion.velocityZ(), motion.velocityX()) + turnRate * DELAY_SECONDS;
         return new Route(motion.speed(), angle, turnRate);
