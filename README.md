@@ -44,4 +44,4 @@ The core has one way in, `Outrider.next(ServerView)`, and asks the world one que
 
 - [ViewDistanceTweaks](https://hangar.papermc.io/LucasTHCR/ViewDistanceTweaks) already does this kind of thing on Paper. Use it there.
 - [Better Chunk Loading](https://www.feed-the-mods.com/better-chunk-loading-mod/) predicts movement on older versions.
-- [C2ME](https://modrinth.com/mod/c2me-neoforge) generates chunks in parallel. Outrider decides which chunks to generate and when, so the two should work together. Not tested yet.
+- [C2ME](https://modrinth.com/mod/c2me-neoforge) generates chunks in parallel. Outrider decides which chunks to generate and when, so use both. Tested together on All the Mods 11.
