@@ -6,6 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /** The settings server owners are likely to touch. Everything else keeps the core's defaults. */
 final class OutriderConfig {
     static final ModConfigSpec SPEC;
+    static final int MAX_IDLE_RADIUS = 512;
 
     private static final ModConfigSpec.BooleanValue DRY_RUN;
     private static final ModConfigSpec.IntValue MAX_CHUNKS;
@@ -25,8 +26,10 @@ final class OutriderConfig {
                 .defineInRange("speedUpBelow", defaults.speedUpBelowMillis(), 1, 50);
         SLOW_DOWN_ABOVE = builder.comment("Generate slower while the average tick is above this many milliseconds.")
                 .defineInRange("slowDownAbove", defaults.slowDownAboveMillis(), 1, 50);
-        IDLE_RADIUS = builder.comment("While nobody travels, fill this many chunks around each player. 0 turns it off.")
-                .defineInRange("idleRadius", defaults.idleRadius(), 0, 512);
+        IDLE_RADIUS = builder.comment("While nobody travels, fill this many chunks around each player. 0 turns it off.",
+                        "Each doubling takes four times the disk space: about 85 MB at 32, 340 MB at 64, 1.3 GB at 128.",
+                        "Also set in game with /outrider idle <chunks>.")
+                .defineInRange("idleRadius", defaults.idleRadius(), 0, MAX_IDLE_RADIUS);
         MIN_FREE_DISK = builder.comment("Stop when the world's disk has less than this many GB free.")
                 .defineInRange("minFreeDiskGb", 10, 0, 10_000);
         SPEC = builder.build();
@@ -41,6 +44,15 @@ final class OutriderConfig {
                 defaults.freezeMillis(), defaults.freezePauseMillis(), defaults.heapPauseAbove(),
                 defaults.heapResumeBelow(), defaults.travelSpeed(), defaults.lookAheadSeconds(),
                 defaults.corridorHalfWidth(), IDLE_RADIUS.get(), defaults.idleLimit(), defaults.idleBelowMillis());
+    }
+
+    static int idleRadius() {
+        return IDLE_RADIUS.get();
+    }
+
+    static void setIdleRadius(int chunks) {
+        IDLE_RADIUS.set(chunks);
+        IDLE_RADIUS.save();
     }
 
     static boolean dryRun() {

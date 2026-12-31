@@ -61,6 +61,11 @@ final class OutriderSession {
         coneMap.give(player);
     }
 
+    void setIdleRadius(int chunks) {
+        OutriderConfig.setIdleRadius(chunks);
+        outrider.use(OutriderConfig.settings());
+    }
+
     void setPaused(boolean paused) {
         this.paused = paused;
     }
@@ -74,8 +79,9 @@ final class OutriderSession {
             case MEMORY -> "waiting for memory";
         };
         String mode = OutriderConfig.dryRun() ? " (dry run)" : "";
-        return "Outrider%s: %s. %d of %d chunks in progress, %d checked, %d generated, %d travelling.".formatted(mode,
-                state, status.inFlight(), status.limit(), status.finished(), requests.generated(), status.travellers());
+        return "Outrider%s: %s. %d of %d chunks in progress, %d checked, %d generated, %d travelling. Idle radius: %d chunks.".formatted(mode,
+                state, status.inFlight(), status.limit(), status.finished(), requests.generated(), status.travellers(),
+                OutriderConfig.idleRadius());
     }
 
     private boolean needsGeneration(ChunkKey chunk) {

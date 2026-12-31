@@ -23,9 +23,9 @@ public final class Outrider {
     private static final int LOOKUPS_PER_TICK = 256;
     private static final int REMEMBERED_CHUNKS = 50_000;
 
-    private final Settings settings;
+    private Settings settings;
     private final Terrain terrain;
-    private final Throttle throttle;
+    private Throttle throttle;
     private final Map<UUID, Scout> scouts = new LinkedHashMap<>();
     private final Set<ChunkKey> inFlight = new HashSet<>();
     private final LinkedHashSet<ChunkKey> finished = new LinkedHashSet<>();
@@ -34,9 +34,15 @@ public final class Outrider {
     private int turn;
 
     public Outrider(Settings settings, Terrain terrain) {
-        this.settings = settings;
         this.terrain = terrain;
-        this.throttle = new Throttle(settings);
+        use(settings);
+    }
+
+    /** Takes effect on the next tick. Work already in flight goes on. */
+    public void use(Settings settings) {
+        this.settings = settings;
+        throttle = new Throttle(settings);
+        scouts.clear();
     }
 
     /** The chunks to start generating now, most urgent first. */

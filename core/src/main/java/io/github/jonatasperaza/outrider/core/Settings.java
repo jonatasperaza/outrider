@@ -17,7 +17,13 @@ public record Settings(
         int idleLimit,
         double idleBelowMillis) {
 
+    public Settings withIdleRadius(int chunks) {
+        return new Settings(startingLimit, maxLimit, speedUpBelowMillis, slowDownAboveMillis, freezeMillis,
+                freezePauseMillis, heapPauseAbove, heapResumeBelow, travelSpeed, lookAheadSeconds, corridorHalfWidth,
+                chunks, idleLimit, idleBelowMillis);
+    }
+
     public static Settings defaults() {
-        return new Settings(2, 32, 35, 45, 1000, 10_000, 0.85, 0.75, 4, 30, 2, 64, 4, 30);
+        return new Settings(2, 32, 35, 45, 1000, 10_000, 0.85, 0.75, 4, 30, 2, 32, 4, 30);
     }
 }

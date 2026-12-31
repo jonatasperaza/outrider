@@ -7,7 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 class ChoiceTest {
@@ -108,10 +110,31 @@ class ChoiceTest {
     void idleWorkStopsAtItsRadius() {
         Simulation.Walker walker = server.player(0, 0);
         server.run(400);
-        int side = 2 * 64 + 1;
+        int side = 2 * 32 + 1;
         int viewSide = 2 * Simulation.VIEW + 1;
         assertEquals(side * side - viewSide * viewSide, server.requested.size());
-        assertTrue(server.requested.stream().allMatch(chunk -> distance(chunk, walker) <= 64));
+        assertTrue(server.requested.stream().allMatch(chunk -> distance(chunk, walker) <= 32));
+    }
+
+    @Test
+    void theIdleRadiusCanChangeWhileRunning() {
+        Simulation.Walker walker = server.player(0, 0);
+        server.outrider.use(Settings.defaults().withIdleRadius(10));
+        server.run(60);
+        assertEquals(10, server.requested.stream().mapToInt(chunk -> distance(chunk, walker)).max().orElseThrow());
+        server.requested.clear();
+        server.outrider.use(Settings.defaults().withIdleRadius(12));
+        server.run(60);
+        assertEquals(Set.of(11, 12), server.requested.stream().map(chunk -> distance(chunk, walker))
+                .collect(Collectors.toSet()));
+    }
+
+    @Test
+    void anIdleRadiusOfZeroTurnsIdleWorkOff() {
+        server.player(0, 0);
+        server.outrider.use(Settings.defaults().withIdleRadius(0));
+        server.run(20);
+        assertTrue(server.requested.isEmpty());
     }
 
     @Test

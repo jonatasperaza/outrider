@@ -1,5 +1,8 @@
 package io.github.jonatasperaza.outrider.neoforge;
 
+import static com.mojang.brigadier.arguments.IntegerArgumentType.getInteger;
+import static com.mojang.brigadier.arguments.IntegerArgumentType.integer;
+import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 import com.mojang.brigadier.Command;
@@ -28,6 +31,14 @@ final class OutriderCommand {
                 .then(literal("resume").executes(reply(session, running -> {
                     running.setPaused(false);
                     return "Outrider resumed.";
+                })))
+                .then(literal("idle").then(argument("chunks", integer(0, OutriderConfig.MAX_IDLE_RADIUS)).executes(context -> {
+                    int chunks = getInteger(context, "chunks");
+                    session.get().setIdleRadius(chunks);
+                    context.getSource().sendSuccess(() -> Component.literal(chunks == 0
+                            ? "Outrider no longer fills around idle players."
+                            : "Outrider now fills %d chunks around idle players.".formatted(chunks)), true);
+                    return Command.SINGLE_SUCCESS;
                 })))
                 .then(literal("map").executes(context -> {
                     session.get().giveMap(context.getSource().getPlayerOrException());
