@@ -7,7 +7,7 @@ Generates terrain while your server has time to spare, so it is there when playe
 
 You mine for ten minutes, put on your elytra and fly into empty sky, because the server only starts generating when you get there.
 
-Outrider uses those ten minutes. While you mine or build, it generates the land around you, further out in the direction you were travelling. When you set off, it follows the curve of your route and stays a few seconds ahead.
+Outrider uses those ten minutes. While you mine or build, it generates the land around you, further out in the direction you were travelling. When you set off, it follows the curve of your route with whatever the server has left over.
 
 **[VIDEO: outrider-compare.mp4]**
 
