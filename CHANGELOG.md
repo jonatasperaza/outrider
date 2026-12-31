@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- **Forge on Minecraft 1.20.1.**
+- **Faster around players who stay for minutes.** Outrider used to fill the area in rings one chunk wide. On a large area the game had already put the neighbouring chunks away by the time the next ring needed them, and spent a sixth of its generation time saving and reading them back. It now fills larger areas in blocks of 4 by 4 chunks. With a radius of 48 on two cores, the pace near the end of a stop of four and a half minutes went from 25 to 34 chunks per second (three runs each).
+
 ## 0.2.0
 
 Fixes:

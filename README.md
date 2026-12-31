@@ -4,8 +4,8 @@
 
 Server-side Minecraft mod that generates terrain while your server has time to spare, so it is there when players set off. Players don't need to install it.
 
-![Minecraft 26.1.2 and 1.21.1](https://img.shields.io/badge/Minecraft-26.1.2_%7C_1.21.1-5aa83c)
-![NeoForge](https://img.shields.io/badge/Loader-NeoForge-c98f14)
+![Minecraft 26.1.2, 1.21.1 and 1.20.1](https://img.shields.io/badge/Minecraft-26.1.2_%7C_1.21.1_%7C_1.20.1-5aa83c)
+![NeoForge and Forge](https://img.shields.io/badge/Loader-NeoForge_%7C_Forge-c98f14)
 [![MIT license](https://img.shields.io/badge/License-MIT-6a4628)](LICENSE)
 
 ![The same elytra flight without and with Outrider](page/demo.webp)
@@ -36,6 +36,12 @@ The land it prepares takes disk space: about 85 MB for each area where players s
 ## Installation
 
 Download the jar for your Minecraft version from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/outrider) or [Releases](https://github.com/jonatasperaza/outrider/releases) and put it in the server's `mods` folder. It works without any setup.
+
+| Minecraft | Loader |
+|---|---|
+| 26.1.2 | NeoForge |
+| 1.21.1 | NeoForge |
+| 1.20.1 | Forge 47.2.0 or newer (tested on 47.4.32) |
 
 ## Commands
 
@@ -108,15 +114,16 @@ Outrider is free. If it helps your server, you can support its development:
 
 ## Building
 
-`./gradlew build` with Java 21 and 25 available. The jars end up in `versions/<minecraft>/build/libs`. `./gradlew :core:test` runs the simulations in a few seconds.
+`./gradlew build` with Java 17, 21 and 25 available. The jars end up in `versions/<minecraft>/build/libs`. `./gradlew :core:test` runs the simulations in a few seconds.
 
 The code is split into ports and adapters:
 
 | Folder | Contents |
 |---|---|
 | `core` | The algorithm, in plain Java. It cannot import Minecraft because the module doesn't depend on it. |
-| `neoforge-shared` | Reads the server, calls the core once per tick and generates what it asks for. |
-| `versions` | One module per Minecraft version, with the few calls that differ between them. |
+| `game-shared` | Reads the server, calls the core once per tick and generates what it asks for. Only talks to Minecraft, not to a mod loader. |
+| `neoforge-shared` | Loads the mod and its settings on NeoForge. |
+| `versions` | One module per Minecraft version, with the few calls that differ between them. `1.20.1` also holds the Forge side. |
 
 The core has one way in, `Outrider.next(ServerView)`, and asks the world one question, `Terrain.needsGeneration`. Tests plug in a simulated server at the same two points.
 
