@@ -1,0 +1,37 @@
+package io.github.jonatasperaza.outrider.core;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
+class StatusTest {
+    private final Simulation server = new Simulation();
+
+    @Test
+    void reportsWorkInProgress() {
+        server.player(20, 0);
+        server.player(0, 0);
+        server.run(10);
+        server.generatorSpeed = 1;
+        server.run(5);
+        Status status = server.outrider.status();
+        assertEquals(1, status.travellers());
+        assertEquals(server.inFlight(), status.inFlight());
+        assertEquals(server.generated.size(), status.finished());
+        assertEquals(Status.Brake.NONE, status.brake());
+    }
+
+    @Test
+    void namesTheBrake() {
+        server.tickMillis = 48;
+        server.run(1);
+        assertEquals(Status.Brake.LONG_TICKS, server.outrider.status().brake());
+        server.worstTickMillis = 3000;
+        server.run(0.05);
+        assertEquals(Status.Brake.FREEZE, server.outrider.status().brake());
+        assertEquals(0, server.outrider.status().limit());
+        server.heap = 0.95;
+        server.run(0.05);
+        assertEquals(Status.Brake.MEMORY, server.outrider.status().brake());
+    }
+}

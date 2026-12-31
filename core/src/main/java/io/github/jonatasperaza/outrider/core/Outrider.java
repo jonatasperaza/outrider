@@ -29,6 +29,8 @@ public final class Outrider {
     private final Map<UUID, Scout> scouts = new LinkedHashMap<>();
     private final Set<ChunkKey> inFlight = new HashSet<>();
     private final LinkedHashSet<ChunkKey> finished = new LinkedHashSet<>();
+    private long finishedCount;
+    private int limit;
     private int turn;
 
     public Outrider(Settings settings, Terrain terrain) {
@@ -40,7 +42,7 @@ public final class Outrider {
     /** The chunks to start generating now, most urgent first. */
     public List<ChunkKey> next(ServerView server) {
         followPlayers(server);
-        int limit = throttle.limit(server);
+        limit = throttle.limit(server);
         List<Scout> travelling = scouts.values().stream().filter(Scout::isTravelling).toList();
         if (!travelling.isEmpty()) {
             return pick(travelling, limit);
@@ -53,10 +55,28 @@ public final class Outrider {
 
     public void finished(ChunkKey chunk) {
         inFlight.remove(chunk);
+        finishedCount++;
         finished.add(chunk);
         if (finished.size() > REMEMBERED_CHUNKS) {
             finished.removeFirst();
         }
+    }
+
+    public Status status() {
+        int travellers = (int) scouts.values().stream().filter(Scout::isTravelling).count();
+        return new Status(throttle.brake(), limit, inFlight.size(), finishedCount, travellers);
+    }
+
+    public Plan planFor(UUID player) {
+        Scout scout = scouts.get(player);
+        return scout == null ? Plan.NONE : scout.plan();
+    }
+
+    public Progress progress(ChunkKey chunk) {
+        if (inFlight.contains(chunk)) {
+            return Progress.IN_FLIGHT;
+        }
+        return finished.contains(chunk) ? Progress.FINISHED : Progress.NOT_ASKED;
     }
 
     private void followPlayers(ServerView server) {

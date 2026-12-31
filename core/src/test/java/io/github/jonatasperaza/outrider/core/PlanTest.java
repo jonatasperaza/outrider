@@ -1,0 +1,39 @@
+package io.github.jonatasperaza.outrider.core;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+class PlanTest {
+    private final Simulation server = new Simulation();
+
+    @Test
+    void keepsShowingTheWholeConeWhileItIsBeingGenerated() {
+        Simulation.Walker walker = server.unlimited().player(20, 0);
+        server.run(20);
+        Plan plan = server.outrider.planFor(walker.id);
+        assertEquals(20, plan.speed(), 0.1);
+        assertTrue(plan.ahead().size() > 200);
+        assertEquals(Progress.FINISHED, server.outrider.progress(plan.ahead().getFirst()));
+    }
+
+    @Test
+    void tellsChunksInFlightFromTheRest() {
+        Simulation.Walker walker = server.player(20, 0);
+        server.tickMillis = 40;
+        server.run(8);
+        Plan plan = server.outrider.planFor(walker.id);
+        assertEquals(Progress.IN_FLIGHT, server.outrider.progress(server.requested.getFirst()));
+        assertEquals(Progress.NOT_ASKED, server.outrider.progress(plan.ahead().getLast()));
+    }
+
+    @Test
+    void isEmptyForPlayersWhoStayOrLeft() {
+        Simulation.Walker walker = server.player(0, 0);
+        server.run(10);
+        assertTrue(server.outrider.planFor(walker.id).ahead().isEmpty());
+        assertTrue(server.outrider.planFor(new UUID(9, 9)).ahead().isEmpty());
+    }
+}

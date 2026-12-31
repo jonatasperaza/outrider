@@ -74,6 +74,15 @@ class ThrottleTest {
         assertTrue(server.requested.size() > before);
     }
 
+    /** Busy modpacks hiccup like this on their own. */
+    @Test
+    void ignoresShortHiccups() {
+        server.worstTickMillis = 400;
+        server.run(1);
+        assertEquals(2, server.inFlight());
+        assertEquals(Status.Brake.NONE, server.outrider.status().brake());
+    }
+
     @Test
     void waitsForMemoryToDropWellBelowThePausePoint() {
         server.heap = 0.9;

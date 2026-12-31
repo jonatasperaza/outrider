@@ -2,6 +2,7 @@ package io.github.jonatasperaza.outrider.core;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 
 /** Suggests chunks for one player: the way ahead while they travel, their surroundings otherwise. */
 final class Scout {
@@ -10,6 +11,7 @@ final class Scout {
     private final Settings settings;
     private final Motion motion = new Motion();
     private final IdleRings surroundings;
+    private List<ChunkKey> cone = List.of();
     private Deque<ChunkKey> ahead = new ArrayDeque<>();
     private long nextPlan = Long.MIN_VALUE;
 
@@ -21,17 +23,23 @@ final class Scout {
     void follow(PlayerView player, long now) {
         motion.moveTo(now, player.dimension(), player.x(), player.z());
         if (!isTravelling()) {
+            cone = List.of();
             ahead.clear();
             nextPlan = now;
             surroundings.follow(player);
         } else if (now >= nextPlan) {
             nextPlan = now + REPLAN_MILLIS;
-            ahead = new ArrayDeque<>(TravelCone.chunksAhead(player, motion, settings));
+            cone = TravelCone.chunksAhead(player, motion, settings);
+            ahead = new ArrayDeque<>(cone);
         }
     }
 
     boolean isTravelling() {
         return motion.speed() >= settings.travelSpeed();
+    }
+
+    Plan plan() {
+        return new Plan(motion.speed(), cone);
     }
 
     /** Null when there is nothing left to suggest for now. */

@@ -1,0 +1,71 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.152'
+}
+
+group = mod_group_id
+version = "${mod_version}+${minecraft_version}"
+
+base {
+    archivesName = 'outrider-neoforge'
+}
+
+evaluationDependsOn(':core')
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation project(':core')
+}
+
+neoForge {
+    enable {
+        version = neo_version
+        // Skips decompiling Minecraft, which needs several GB of RAM. Set to false to browse its sources.
+        disableRecompilation = true
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(project(':core').sourceSets.main)
+        }
+    }
+
+    runs {
+        server {
+            server()
+            programArgument '--nogui'
+            jvmArgument '-Xmx2G'
+        }
+        // Joins the server started by runServer.
+        client {
+            client()
+            gameDirectory = file('run-client')
+            programArguments.addAll('--username', 'Dev', '--quickPlayMultiplayer', '127.0.0.1:25565')
+            jvmArgument '-Xmx2500M'
+        }
+    }
+}
+
+// The core ships inside the mod jar, so players install a single file.
+jar {
+    from project(':core').sourceSets.main.output
+    from rootProject.file('LICENSE')
+}
+
+processResources {
+    var values = [mod_id: mod_id, mod_version: mod_version, minecraft_version: minecraft_version, neo_version: neo_version]
+    inputs.properties values
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand values
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
