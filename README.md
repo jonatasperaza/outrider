@@ -62,10 +62,23 @@ For operators.
 
 ## Compatibility
 
-- **[C2ME](https://modrinth.com/mod/c2me-neoforge)** generates chunks in parallel and Outrider decides which ones and when, so use both. On All the Mods 11, an elytra flight after eight minutes at base had 79% to 100% of the view loaded for the first 30 seconds, against 21% to 25% with C2ME alone. One run each.
+- **[C2ME](https://modrinth.com/mod/c2me-neoforge)** and **[SuperChunk](https://github.com/TheProKnightGamer/SuperChunk)** generate chunks in parallel and Outrider decides which ones and when, so use one of them with it.
 - **Terrain mods:** Outrider asks the game for chunks the normal way and nothing ticks inside them.
 - **[Better Chunk Loading](https://www.feed-the-mods.com/better-chunk-loading-mod/)** does a similar job. Use one or the other.
 - **Paper:** use [ViewDistanceTweaks](https://hangar.papermc.io/LucasTHCR/ViewDistanceTweaks) instead.
+
+### All the Mods 11 and 10
+
+View loaded during an elytra flight in the overworld. With Outrider, the player spent eight minutes at base first. One run each.
+
+| Time into the flight | ATM11, C2ME alone | ATM11, C2ME and Outrider | ATM10, SuperChunk alone | ATM10, SuperChunk and Outrider |
+|---|---|---|---|---|
+| 0 to 10 s | 25% | 100% | 40% | 100% |
+| 10 to 20 s | 21% | 100% | 34% | 100% |
+| 20 to 30 s | 22% | 92% | 26% | 95% |
+| 30 to 40 s | 16% | 34% | 29% | 74% |
+
+The drop after 30 seconds is the flight leaving the prepared area.
 
 ## FAQ
 

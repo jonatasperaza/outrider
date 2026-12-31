@@ -48,7 +48,16 @@ For operators.
 
 ## Modpacks
 
-Tested on All the Mods 11 (Minecraft 26.1.2) with C2ME: an elytra flight after eight minutes at base had 79% to 100% of the view loaded for the first 30 seconds. With C2ME alone it was 21% to 25%. One run each.
+Tested on All the Mods 11 (Minecraft 26.1.2) and All the Mods 10 (1.21.1). View loaded during an elytra flight in the overworld. With Outrider, the player spent eight minutes at base first. One run each.
+
+| Time into the flight | ATM11, C2ME alone | ATM11, C2ME and Outrider | ATM10, SuperChunk alone | ATM10, SuperChunk and Outrider |
+|---|---|---|---|---|
+| 0 to 10 s | 25% | 100% | 40% | 100% |
+| 10 to 20 s | 21% | 100% | 34% | 100% |
+| 20 to 30 s | 22% | 92% | 26% | 95% |
+| 30 to 40 s | 16% | 34% | 29% | 74% |
+
+The drop after 30 seconds is the flight leaving the prepared area.
 
 Outrider asks the game for chunks the normal way, so terrain mods generate their own terrain. Better Chunk Loading does a similar job; use one or the other.
 
