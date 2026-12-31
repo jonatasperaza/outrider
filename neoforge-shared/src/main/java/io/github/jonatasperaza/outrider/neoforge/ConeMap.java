@@ -93,7 +93,7 @@ final class ConeMap {
         Frame frame = Frame.around(playerX, playerZ, plan.ahead().isEmpty() ? IDLE_REACH : view, plan);
         Set<ChunkKey> planned = new HashSet<>(plan.ahead());
         ServerChunkCache chunks = ((ServerLevel) player.level()).getChunkSource();
-        rememberView(dimension, playerX, playerZ, view, chunks);
+        rememberLoaded(dimension, playerX, playerZ, view + 1, chunks);
         for (int pixelX = 0; pixelX < SIZE; pixelX++) {
             for (int pixelZ = 0; pixelZ < SIZE; pixelZ++) {
                 ChunkKey chunk = new ChunkKey(dimension, frame.chunkX(pixelX), frame.chunkZ(pixelZ));
@@ -103,10 +103,10 @@ final class ConeMap {
         }
     }
 
-    /** The game generates what players see by itself, so Outrider never hears about those chunks. */
-    private void rememberView(String dimension, int playerX, int playerZ, int view, ServerChunkCache chunks) {
-        for (int x = playerX - view; x <= playerX + view; x++) {
-            for (int z = playerZ - view; z <= playerZ + view; z++) {
+    /** The game generates what players see, plus one ring, by itself. Outrider never hears about those chunks. */
+    private void rememberLoaded(String dimension, int playerX, int playerZ, int radius, ServerChunkCache chunks) {
+        for (int x = playerX - radius; x <= playerX + radius; x++) {
+            for (int z = playerZ - radius; z <= playerZ + radius; z++) {
                 if (chunks.hasChunk(x, z)) {
                     seen.add(new ChunkKey(dimension, x, z));
                 }
