@@ -10,7 +10,7 @@ Server-side Minecraft mod that generates terrain while your server has time to s
 
 ![The same elytra flight without and with Outrider](page/demo.webp)
 
-Same world, same route: four minutes at base, then an elytra flight. The server has two cores. [Full video, 44 seconds](page/demo.mp4)
+Same world, same route: four minutes at base, then an elytra flight. The server has two cores. [Full video, 44 seconds](https://youtu.be/wFup8nikSys)
 
 | Time into the flight | View loaded without Outrider | With Outrider |
 |---|---|---|

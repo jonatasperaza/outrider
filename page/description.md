@@ -9,7 +9,7 @@ You mine for ten minutes, put on your elytra and fly into empty sky, because the
 
 Outrider uses those ten minutes. While you mine or build, it generates the land around you, further out in the direction you were travelling. When you set off, it follows the curve of your route with whatever the server has left over.
 
-**[VIDEO: outrider-compare.mp4]**
+[Watch the comparison on YouTube](https://youtu.be/wFup8nikSys)
 
 Same world, same route, four minutes at base and then an elytra flight. The server has two cores.
 
