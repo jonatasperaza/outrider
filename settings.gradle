@@ -11,8 +11,9 @@ pluginManagement {
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
     id 'net.neoforged.moddev' version '2.0.152' apply false
+    id 'net.neoforged.moddev.legacyforge' version '2.0.152' apply false
 }
 
 rootProject.name = 'outrider'
 
-include 'core', 'versions:26.1.2', 'versions:1.21.1'
+include 'core', 'versions:26.1.2', 'versions:1.21.1', 'versions:1.20.1'

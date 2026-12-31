@@ -1,0 +1,81 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+group = mod_group_id
+version = "${mod_version}+${minecraft_version}"
+
+base {
+    archivesName = 'outrider-forge'
+}
+
+evaluationDependsOn(':core')
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation project(':core')
+}
+
+// Forge and NeoForge have the same configuration classes under different names.
+def config = tasks.register('forgeConfig', Copy) {
+    from rootProject.file('neoforge-shared/src/main/java')
+    include '**/OutriderConfig.java'
+    into layout.buildDirectory.dir('generated/forgeConfig')
+    filter { it.replace('net.neoforged.neoforge.common.ModConfigSpec', 'net.minecraftforge.common.ForgeConfigSpec')
+            .replace('ModConfigSpec', 'ForgeConfigSpec')
+            .replace('() -> "minecraft:the_end",', '') }
+}
+
+sourceSets.main {
+    java.srcDirs rootProject.file('game-shared/src/main/java'), config
+    resources.srcDir rootProject.file('game-shared/src/main/resources')
+}
+
+legacyForge {
+    enable {
+        forgeVersion = forge_version
+        // Skips decompiling Minecraft, which needs several GB of RAM. Set to false to browse its sources.
+        disableRecompilation = true
+    }
+
+    validateAccessTransformers = true
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+            sourceSet(project(':core').sourceSets.main)
+        }
+    }
+
+    runs {
+        server {
+            server()
+            programArgument '--nogui'
+            jvmArgument '-Xmx2G'
+        }
+    }
+}
+
+// The core ships inside the mod jar, so players install a single file.
+jar {
+    from project(':core').sourceSets.main.output
+    from rootProject.file('LICENSE')
+}
+
+processResources {
+    var values = [mod_id: mod_id, mod_version: mod_version, minecraft_version: minecraft_version, forge_minimum: forge_minimum]
+    inputs.properties values
+    filesMatching('META-INF/mods.toml') {
+        expand values
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
