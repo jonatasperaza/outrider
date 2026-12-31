@@ -1,20 +1,21 @@
 package io.github.jonatasperaza.outrider.core;
 
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
 /**
  * The chunks a travelling player is about to see. As wide as their view up close, a narrow corridor at the far end, and
- * bent along their {@link Route}. The corridor comes first, so when the generator falls behind the sides are what gets
- * dropped.
+ * bent along their {@link Route}. The next few seconds come first, then the far end. Within each the corridor goes
+ * before the sides, so when the generator falls behind the sides are what gets dropped.
  *
  * <p>Leaves out the chunks that come into view within {@code leadSeconds}.
  */
 final class TravelCone {
     private static final int BLOCKS_PER_CHUNK = 16;
     private static final double MAX_LENGTH = 96;
+    /** Further ahead than this a route is mostly a guess. */
+    private static final double SURE_SECONDS = 8;
     /** In chunks. Small enough to touch every chunk of a slanted or bent strip. */
     private static final double STEP = 0.5;
 
@@ -27,8 +28,11 @@ final class TravelCone {
         double reach = view + length;
         double nearest = view + Math.min(route.speed() * leadSeconds / BLOCKS_PER_CHUNK, length / 2);
 
+        double sure = view + route.speed() * SURE_SECONDS / BLOCKS_PER_CHUNK;
+
         Set<ChunkKey> corridor = new LinkedHashSet<>();
         Set<ChunkKey> sides = new LinkedHashSet<>();
+        Set<ChunkKey> chunks = new LinkedHashSet<>();
         double x = player.x() / BLOCKS_PER_CHUNK;
         double z = player.z() / BLOCKS_PER_CHUNK;
         for (double ahead = STEP; ahead <= reach; ahead += STEP) {
@@ -40,6 +44,12 @@ final class TravelCone {
             if (ahead <= nearest) {
                 continue;
             }
+            if (ahead > sure && chunks.isEmpty()) {
+                chunks.addAll(corridor);
+                chunks.addAll(sides);
+                corridor.clear();
+                sides.clear();
+            }
             double progress = (ahead - nearest) / (reach - nearest);
             double halfWidth = view - (view - settings.corridorHalfWidth()) * progress;
             for (double aside = 0; aside <= halfWidth; aside += STEP) {
@@ -48,10 +58,9 @@ final class TravelCone {
                 addUnseen(strip, player, x + forwardZ * aside, z - forwardX * aside);
             }
         }
-        sides.removeAll(corridor);
-        List<ChunkKey> chunks = new ArrayList<>(corridor);
+        chunks.addAll(corridor);
         chunks.addAll(sides);
-        return chunks;
+        return List.copyOf(chunks);
     }
 
     private static void addUnseen(Set<ChunkKey> strip, PlayerView player, double x, double z) {

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.UUID;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -41,6 +42,18 @@ class PlanTest {
         ChunkKey ahead = new ChunkKey(Simulation.OVERWORLD, walker.chunkX() + (int) Math.round(8 * Math.cos(angle)),
                 walker.chunkZ() + (int) Math.round(8 * Math.sin(angle)));
         assertTrue(plan.contains(ahead));
+    }
+
+    /** A bend leads into the sides, so close ones matter more than a corridor that may never be used. */
+    @Test
+    void theSidesNearbyComeBeforeTheFarCorridor() {
+        Simulation.Walker walker = server.unlimited().player(20, 0);
+        server.run(20);
+        List<ChunkKey> plan = server.outrider.planFor(walker.id).ahead();
+        ChunkKey nearSide = new ChunkKey(Simulation.OVERWORLD, walker.chunkX() + Simulation.VIEW + 3, walker.chunkZ() + 6);
+        ChunkKey farAhead = new ChunkKey(Simulation.OVERWORLD, walker.chunkX() + Simulation.VIEW + 25, walker.chunkZ());
+        assertTrue(plan.contains(nearSide) && plan.contains(farAhead));
+        assertTrue(plan.indexOf(nearSide) < plan.indexOf(farAhead));
     }
 
     @Test
