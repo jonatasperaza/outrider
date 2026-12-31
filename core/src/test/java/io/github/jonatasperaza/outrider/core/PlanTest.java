@@ -16,7 +16,15 @@ class PlanTest {
         Plan plan = server.outrider.planFor(walker.id);
         assertEquals(20, plan.speed(), 0.1);
         assertTrue(plan.ahead().size() > 200);
-        assertEquals(Progress.FINISHED, server.outrider.progress(plan.ahead().getFirst()));
+        assertEquals(Progress.FINISHED, server.outrider.progress(plan.ahead().get(plan.ahead().size() / 2)));
+    }
+
+    @Test
+    void startsRightWhereTheViewEnds() {
+        Simulation.Walker walker = server.unlimited().player(20, 0);
+        server.run(20);
+        int nearest = server.outrider.planFor(walker.id).ahead().stream().mapToInt(ChunkKey::x).min().orElseThrow();
+        assertTrue(nearest - walker.chunkX() <= Simulation.VIEW + 1);
     }
 
     @Test

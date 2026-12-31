@@ -7,6 +7,8 @@ import java.util.List;
 /** Suggests chunks for one player: the way ahead while they travel, their surroundings otherwise. */
 final class Scout {
     private static final long REPLAN_MILLIS = 1000;
+    /** Chunks coming into view sooner than this would arrive late anyway, and chasing them delays all the others. */
+    private static final double MIN_LEAD_SECONDS = 2;
 
     private final Settings settings;
     private final Motion motion = new Motion();
@@ -29,8 +31,8 @@ final class Scout {
             surroundings.follow(player);
         } else if (now >= nextPlan) {
             nextPlan = now + REPLAN_MILLIS;
-            cone = TravelCone.chunksAhead(player, motion, settings);
-            ahead = new ArrayDeque<>(cone);
+            cone = TravelCone.chunksAhead(player, motion, settings, 0);
+            ahead = new ArrayDeque<>(TravelCone.chunksAhead(player, motion, settings, MIN_LEAD_SECONDS));
         }
     }
 

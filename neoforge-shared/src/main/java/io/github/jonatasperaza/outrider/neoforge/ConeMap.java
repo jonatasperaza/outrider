@@ -6,6 +6,7 @@ import io.github.jonatasperaza.outrider.core.Plan;
 import io.github.jonatasperaza.outrider.core.Progress;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -13,6 +14,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -30,10 +32,12 @@ final class ConeMap {
     private static final int SIZE = 128;
     private static final int REDRAW_TICKS = 10;
     private static final int IDLE_REACH = 31;
+    private static final int REMEMBERED_CHUNKS = 20_000;
     private static final int MAX_PIXELS_PER_CHUNK = 4;
 
     private static final byte BACKGROUND = MapColor.COLOR_BLACK.getPackedId(Brightness.LOWEST);
     private static final byte IN_VIEW = MapColor.COLOR_LIGHT_GRAY.getPackedId(Brightness.LOW);
+    private static final byte MISSING_IN_VIEW = MapColor.COLOR_BLUE.getPackedId(Brightness.NORMAL);
     private static final byte PLANNED = MapColor.COLOR_YELLOW.getPackedId(Brightness.HIGH);
     private static final byte IN_FLIGHT = MapColor.COLOR_RED.getPackedId(Brightness.HIGH);
     private static final byte FINISHED = MapColor.COLOR_LIGHT_GREEN.getPackedId(Brightness.NORMAL);
@@ -42,6 +46,7 @@ final class ConeMap {
     private final MinecraftServer server;
     private final Outrider outrider;
     private final Map<UUID, MapId> maps = new HashMap<>();
+    private final LinkedHashSet<ChunkKey> seen = new LinkedHashSet<>();
     private int ticks;
 
     ConeMap(MinecraftServer server, Outrider outrider) {
@@ -87,16 +92,32 @@ final class ConeMap {
         int view = server.getPlayerList().getViewDistance();
         Frame frame = Frame.around(playerX, playerZ, plan.ahead().isEmpty() ? IDLE_REACH : view, plan);
         Set<ChunkKey> planned = new HashSet<>(plan.ahead());
+        ServerChunkCache chunks = ((ServerLevel) player.level()).getChunkSource();
+        rememberView(dimension, playerX, playerZ, view, chunks);
         for (int pixelX = 0; pixelX < SIZE; pixelX++) {
             for (int pixelZ = 0; pixelZ < SIZE; pixelZ++) {
                 ChunkKey chunk = new ChunkKey(dimension, frame.chunkX(pixelX), frame.chunkZ(pixelZ));
                 int distance = Math.max(Math.abs(chunk.x() - playerX), Math.abs(chunk.z() - playerZ));
-                map.updateColor(pixelX, pixelZ, color(chunk, distance, view, planned));
+                map.updateColor(pixelX, pixelZ, color(chunk, distance, view, planned, chunks));
             }
         }
     }
 
-    private byte color(ChunkKey chunk, int distance, int view, Set<ChunkKey> planned) {
+    /** The game generates what players see by itself, so Outrider never hears about those chunks. */
+    private void rememberView(String dimension, int playerX, int playerZ, int view, ServerChunkCache chunks) {
+        for (int x = playerX - view; x <= playerX + view; x++) {
+            for (int z = playerZ - view; z <= playerZ + view; z++) {
+                if (chunks.hasChunk(x, z)) {
+                    seen.add(new ChunkKey(dimension, x, z));
+                }
+            }
+        }
+        while (seen.size() > REMEMBERED_CHUNKS) {
+            seen.removeFirst();
+        }
+    }
+
+    private byte color(ChunkKey chunk, int distance, int view, Set<ChunkKey> planned, ServerChunkCache chunks) {
         if (distance == 0) {
             return PLAYER;
         }
@@ -105,9 +126,9 @@ final class ConeMap {
             return IN_FLIGHT;
         }
         if (distance <= view) {
-            return IN_VIEW;
+            return chunks.hasChunk(chunk.x(), chunk.z()) ? IN_VIEW : MISSING_IN_VIEW;
         }
-        if (progress == Progress.FINISHED) {
+        if (progress == Progress.FINISHED || seen.contains(chunk)) {
             return FINISHED;
         }
         return planned.contains(chunk) ? PLANNED : BACKGROUND;

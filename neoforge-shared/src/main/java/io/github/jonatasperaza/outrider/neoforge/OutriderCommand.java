@@ -13,8 +13,8 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 
 final class OutriderCommand {
-    private static final String MAP_LEGEND = "Hold the map. White: you. Gray: your view. Yellow: planned. "
-            + "Red: generating. Green: ready.";
+    private static final String MAP_LEGEND = "Hold the map. White: you. Gray: your view. Blue: missing in your view. "
+            + "Yellow: ahead of you. Red: generating. Green: ready.";
 
     private OutriderCommand() {
     }

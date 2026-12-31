@@ -7,17 +7,17 @@ import java.util.List;
 /**
  * The chunks a travelling player is about to see. As wide as their view up close, a narrow corridor at the far end.
  * The corridor comes first, so when the generator falls behind the sides are what gets dropped.
+ *
+ * <p>Leaves out the chunks that come into view within {@code leadSeconds}.
  */
 final class TravelCone {
     private static final int BLOCKS_PER_CHUNK = 16;
     private static final double MAX_LENGTH = 96;
-    /** Chunks coming into view sooner than this would arrive late anyway, and chasing them delays all the others. */
-    private static final double MIN_LEAD_SECONDS = 2;
 
     private TravelCone() {
     }
 
-    static List<ChunkKey> chunksAhead(PlayerView player, Motion motion, Settings settings) {
+    static List<ChunkKey> chunksAhead(PlayerView player, Motion motion, Settings settings, double leadSeconds) {
         double speed = motion.speed();
         double forwardX = motion.velocityX() / speed;
         double forwardZ = motion.velocityZ() / speed;
@@ -26,7 +26,7 @@ final class TravelCone {
         int view = player.viewDistance();
         double length = Math.min(speed * settings.lookAheadSeconds() / BLOCKS_PER_CHUNK, MAX_LENGTH);
         double reach = view + length;
-        double nearest = view + Math.min(speed * MIN_LEAD_SECONDS / BLOCKS_PER_CHUNK, length / 2);
+        double nearest = view + Math.min(speed * leadSeconds / BLOCKS_PER_CHUNK, length / 2);
 
         List<Candidate> candidates = new ArrayList<>();
         int range = (int) Math.ceil(reach);
