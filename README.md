@@ -25,7 +25,7 @@ Same world, same route: four minutes at base, then an elytra flight. The server 
 - **While they travel**, it follows the curve of their route and generates the next few seconds of it first, then a narrower strip further ahead.
 - **What players can see comes first.** It waits while anybody still has a missing chunk in view.
 - **It adapts to the machine.** While everybody stays put it keeps about half a second of work queued: 4 chunks at a time on a slow server, up to 16 on a fast one.
-- **It backs off.** It halves its work when ticks get long, pauses for ten seconds after a freeze, stops while memory is short and waits while Chunky is running.
+- **It backs off.** It halves its work when ticks get long, pauses for ten seconds after a freeze, stops while memory is short, waits for the disk to save what it generated and waits while Chunky is running.
 
 ## What it won't do
 
@@ -64,7 +64,8 @@ For operators.
 
 ## Compatibility
 
-- **[C2ME](https://modrinth.com/mod/c2me-neoforge)** and **[SuperChunk](https://github.com/TheProKnightGamer/SuperChunk)** generate chunks in parallel and Outrider decides which ones and when, so use one of them with it.
+- **Tested together:** [C2ME](https://modrinth.com/mod/c2me-neoforge), [Moonrise](https://modrinth.com/mod/moonrise-opt), [Distant Horizons](https://modrinth.com/mod/distanthorizons), [ServerCore](https://modrinth.com/mod/servercore), [Async](https://modrinth.com/mod/async), [Lithium](https://modrinth.com/mod/lithium), [ScalableLux](https://modrinth.com/mod/scalablelux) and [Noisium](https://modrinth.com/mod/noisium) (1.21.1 only). With each one, a server on both Minecraft versions started, generated, took a player on a flight, stopped and started again without errors from Outrider.
+- **C2ME** and **[SuperChunk](https://github.com/TheProKnightGamer/SuperChunk)** generate chunks in parallel and Outrider decides which ones and when, so use one of them with it.
 - **Terrain mods:** Outrider asks the game for chunks the normal way, so they generate their own terrain. On All the Mods 11 we compared the same land with and without it: ground height differed in 9 of 11,520 columns, the same as between two runs without Outrider. Trees, ores and stone patches vary a little from run to run either way.
 - **[Better Chunk Loading](https://www.feed-the-mods.com/better-chunk-loading-mod/)** does a similar job. Use one or the other.
 - **Paper:** use [ViewDistanceTweaks](https://hangar.papermc.io/LucasTHCR/ViewDistanceTweaks) instead.
@@ -86,7 +87,7 @@ The drop after 30 seconds is the flight leaving the prepared area.
 
 **Do players need it?** No. A NeoForge client without Outrider joins normally.
 
-**Does it keep chunks loaded?** No. It lets go of each chunk as soon as it is generated, and nothing ticks there until a player gets close.
+**Does it keep chunks loaded?** No. It lets go of each chunk five seconds after generating it, and nothing ticks there until a player gets close.
 
 **Should I still use Chunky?** If you can pre-generate the whole map, do that. Outrider is for worlds without a border, new dimensions and disks that can't hold everything. It waits while Chunky is running.
 

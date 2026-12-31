@@ -2,10 +2,18 @@
 
 ## 0.2.0
 
-- Prepares land faster while players stay in one area, if the server can take it: up to 16 chunks at a time instead of a fixed 4. Slow servers stay at 4.
+Fixes:
+
+- **Minecraft 1.21.1: long ticks while flying.** Finished chunks were released at once, and the game got stuck in a busy loop when a neighbour needed them again. Average ticks in our test flights went from 13 to 18 ms down to 7 ms. Chunks now stay loaded for five seconds.
+- **Freezes on slow disks.** Outrider could generate land faster than the disk saved it. With thousands of chunks waiting to be written, the server froze for up to 43 seconds. It now waits when more than 64 chunks are unsaved.
 - Skips flat dimensions, such as the inside of a Compact Machine. The new `skipDimensions` setting excludes others.
-- `/outrider status` now says when Outrider is waiting because a player still has missing chunks in view, and names the limit when it stops for lack of disk space.
+
+Improvements:
+
+- Prepares land faster while players stay in one area, if the server can take it: up to 16 chunks at a time instead of a fixed 4. On All the Mods 11 with C2ME that went from about 14 to 29 chunks per second.
+- `/outrider status` now says when Outrider is waiting for a player's missing chunks or for the disk, and names the limit when it stops for lack of disk space.
 - Less work per tick with many players travelling at once.
+- Tested with Moonrise, Distant Horizons, ServerCore, Async, Lithium, ScalableLux, Noisium and C2ME.
 
 ## 0.1.0
 
