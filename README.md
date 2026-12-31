@@ -83,7 +83,7 @@ Open an [issue](https://github.com/jonatasperaza/outrider/issues) with your Mine
 
 ## Support
 
-Outrider is free. If it helps your server, you can [sponsor its development](https://github.com/sponsors/jonatasperaza).
+Outrider is free. If it helps your server, you can [sponsor its development](https://github.com/sponsors/jonatasperaza) or [buy me a coffee](https://buymeacoffee.com/jonatasperaza).
 
 ## Building
 
