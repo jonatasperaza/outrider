@@ -22,7 +22,7 @@ Same world, same route, four minutes at base and then an elytra flight. The serv
 
 ## Install
 
-Put it in the server's `mods` folder. Players don't need it. It also works in single player.
+Put it in the server's `mods` folder. Players don't need it.
 
 ## What it won't do
 
