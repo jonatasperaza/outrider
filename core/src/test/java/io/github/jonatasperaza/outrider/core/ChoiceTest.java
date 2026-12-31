@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -102,8 +104,40 @@ class ChoiceTest {
         server.run(20);
         assertFalse(server.requested.isEmpty());
         List<Integer> rings = server.requested.stream().map(chunk -> distance(chunk, walker)).toList();
-        assertEquals(rings.stream().sorted().toList(), rings);
+        List<Integer> closeUp = rings.stream().takeWhile(ring -> ring < 20).toList();
+        assertEquals(closeUp.stream().sorted().toList(), closeUp);
+        assertEquals(19, closeUp.getLast());
         assertEquals(Simulation.VIEW + 1, rings.getFirst());
+        int farthest = 0;
+        for (int ring : rings) {
+            farthest = Math.max(farthest, ring);
+            assertTrue(ring > farthest - 4, "ring " + ring + " after " + farthest);
+        }
+    }
+
+    /**
+     * A chunk needs its neighbours half done. The game puts those away after a few seconds and has to read them back
+     * when the next one needs them, which took a sixth of the generator's time around a large area.
+     */
+    @Test
+    void idleWorkComesBackBeforeItsNeighboursArePutAway() {
+        server.player(0, 0);
+        server.outrider.use(Settings.defaults().withIdleRadius(48));
+        server.run(600);
+        int chunksInFiveSeconds = 180;
+        Map<ChunkKey, Integer> lastUse = new HashMap<>();
+        int readBack = 0;
+        for (int i = 0; i < server.requested.size(); i++) {
+            ChunkKey chunk = server.requested.get(i);
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -1; z <= 1; z++) {
+                    Integer before = lastUse.put(new ChunkKey(chunk.dimension(), chunk.x() + x, chunk.z() + z), i);
+                    readBack += before != null && i - before > chunksInFiveSeconds ? 1 : 0;
+                }
+            }
+        }
+        double perChunk = readBack / (double) server.requested.size();
+        assertTrue(perChunk < 0.5, "neighbours read back per chunk: " + perChunk);
     }
 
     @Test
