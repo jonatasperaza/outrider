@@ -35,7 +35,7 @@ The land it prepares takes disk space: about 85 MB for each area where players s
 
 ## Installation
 
-Download the jar for your Minecraft version from [Releases](https://github.com/jonatasperaza/outrider/releases) and put it in the server's `mods` folder. It works without any setup.
+Download the jar for your Minecraft version from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/outrider) or [Releases](https://github.com/jonatasperaza/outrider/releases) and put it in the server's `mods` folder. It works without any setup.
 
 ## Commands
 
