@@ -14,7 +14,9 @@ final class Scout {
     private final Motion motion = new Motion();
     private final Heading heading = new Heading();
     private final IdleArea surroundings;
-    private List<ChunkKey> cone = List.of();
+    /** Where the player was when {@link #ahead} was last worked out. Null while they are not travelling. */
+    private PlayerView planned;
+    private Route route;
     private Deque<ChunkKey> ahead = new ArrayDeque<>();
     private long nextPlan = Long.MIN_VALUE;
 
@@ -27,14 +29,15 @@ final class Scout {
         motion.moveTo(now, player.dimension(), player.x(), player.z());
         heading.follow(player);
         if (!isTravelling()) {
-            cone = List.of();
+            planned = null;
             ahead.clear();
             nextPlan = now;
             surroundings.follow(player, heading);
         } else if (now >= nextPlan) {
             nextPlan = now + REPLAN_MILLIS;
-            cone = TravelCone.chunksAhead(player, Route.of(motion), settings, 0);
-            ahead = new ArrayDeque<>(TravelCone.chunksAhead(player, Route.of(motion), settings, MIN_LEAD_SECONDS));
+            planned = player;
+            route = Route.of(motion);
+            ahead = new ArrayDeque<>(TravelCone.chunksAhead(player, route, settings, MIN_LEAD_SECONDS));
         }
     }
 
@@ -43,7 +46,8 @@ final class Scout {
     }
 
     Plan plan() {
-        return new Plan(motion.speed(), cone);
+        return new Plan(motion.speed(),
+                planned == null ? List.of() : TravelCone.chunksAhead(planned, route, settings, 0));
     }
 
     /** Null when there is nothing left to suggest for now. */

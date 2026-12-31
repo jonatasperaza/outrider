@@ -32,6 +32,8 @@ neoForge {
         disableRecompilation = true
     }
 
+    accessTransformers.from rootProject.file('neoforge-shared/src/main/resources/META-INF/accesstransformer.cfg')
+
     mods {
         "${mod_id}" {
             sourceSet(sourceSets.main)

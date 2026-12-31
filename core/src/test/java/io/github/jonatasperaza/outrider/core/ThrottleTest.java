@@ -74,6 +74,27 @@ class ThrottleTest {
         assertTrue(server.requested.size() > before);
     }
 
+    /** With thousands of chunks left to write, the server froze for up to 43 seconds on a slow disk. */
+    @Test
+    void waitsForTheDiskToCatchUp() {
+        server.generatorSpeed = 1000;
+        server.unsavedChunks = 500;
+        int before = server.requested.size();
+        server.run(20);
+        assertEquals(before, server.requested.size());
+        server.unsavedChunks = 10;
+        server.run(3);
+        assertTrue(server.requested.size() > before);
+    }
+
+    @Test
+    void ignoresAFewUnsavedChunks() {
+        server.unsavedChunks = 40;
+        server.tickMillis = 20;
+        server.run(5);
+        assertEquals(7, server.inFlight());
+    }
+
     /** Busy modpacks hiccup like this on their own. */
     @Test
     void ignoresShortHiccups() {

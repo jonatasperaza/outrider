@@ -24,6 +24,7 @@ final class Simulation {
     double tickMillis = 20;
     double worstTickMillis = 20;
     double heap = 0.5;
+    int unsavedChunks;
     /** Chunks per second. Zero leaves every request in flight. */
     double generatorSpeed;
     long time;
@@ -57,7 +58,7 @@ final class Simulation {
             time += TICK_MILLIS;
             walkers.forEach(walker -> walker.move(TICK_MILLIS / 1000.0));
             if (outriderEnabled) {
-                List<ChunkKey> next = outrider.next(new ServerView(time, tickMillis, worstTickMillis, heap,
+                List<ChunkKey> next = outrider.next(new ServerView(time, tickMillis, worstTickMillis, heap, unsavedChunks,
                         walkers.stream().map(walker -> walker.view(walker.viewLoaded
                                 && (!gameLoadsViews || missing(walker).isEmpty())))
                                 .toList()));

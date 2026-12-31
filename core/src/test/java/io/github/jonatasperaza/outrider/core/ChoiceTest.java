@@ -58,7 +58,7 @@ class ChoiceTest {
         Simulation.Walker walker = server.player(0, 0);
         walker.wobble = seconds -> 12 * Math.sin(seconds * 2 * Math.PI / 2.5);
         server.run(30);
-        assertTrue(server.requested.stream().allMatch(chunk -> distance(chunk, walker) < 30));
+        assertTrue(server.requested.stream().allMatch(chunk -> distance(chunk, walker) <= Settings.defaults().idleRadius()));
     }
 
     @Test
@@ -87,7 +87,7 @@ class ChoiceTest {
         Outrider outrider = new Outrider(Settings.defaults(), chunk -> true);
         List<ChunkKey> requested = new ArrayList<>();
         for (int tick = 0; tick < 200; tick++) {
-            List<ChunkKey> next = outrider.next(new ServerView(tick * 50L, 20, 20, 0.5,
+            List<ChunkKey> next = outrider.next(new ServerView(tick * 50L, 20, 20, 0.5, 0,
                     List.of(new PlayerView(new UUID(0, 0), Simulation.OVERWORLD, tick, 0, Simulation.VIEW, true))));
             next.forEach(outrider::finished);
             requested.addAll(next);
@@ -193,6 +193,39 @@ class ChoiceTest {
         server.player(0, 0);
         server.run(60);
         assertEquals(4, server.inFlight());
+    }
+
+    @Test
+    void idleWorkTakesMoreChunksAtOnceOnAFastGenerator() {
+        server.player(0, 0);
+        server.generatorSpeed = 60;
+        server.run(30);
+        assertEquals(16, inFlightOnceTheGeneratorStops());
+    }
+
+    /** Someone may set off at any time, and whatever is in flight then delays the chunks they need. */
+    @Test
+    void idleWorkStaysSmallOnASlowGenerator() {
+        server.player(0, 0);
+        server.generatorSpeed = 5;
+        server.run(30);
+        assertEquals(4, inFlightOnceTheGeneratorStops());
+    }
+
+    @Test
+    void idleWorkShrinksWhenTheGeneratorSlowsDown() {
+        server.player(0, 0);
+        server.generatorSpeed = 60;
+        server.run(20);
+        server.generatorSpeed = 5;
+        server.run(20);
+        assertEquals(4, inFlightOnceTheGeneratorStops());
+    }
+
+    private int inFlightOnceTheGeneratorStops() {
+        server.generatorSpeed = 0;
+        server.run(0.1);
+        return server.inFlight();
     }
 
     @Test

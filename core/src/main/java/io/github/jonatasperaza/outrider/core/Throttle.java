@@ -29,6 +29,10 @@ final class Throttle {
             brake = heapFull ? Brake.MEMORY : Brake.FREEZE;
             return 0;
         }
+        if (server.unsavedChunks() > settings.maxUnsavedChunks()) {
+            brake = Brake.DISK;
+            return 0;
+        }
         brake = server.averageTickMillis() > settings.slowDownAboveMillis() ? Brake.LONG_TICKS : Brake.NONE;
         if (now >= nextStep) {
             nextStep = now + STEP_MILLIS;

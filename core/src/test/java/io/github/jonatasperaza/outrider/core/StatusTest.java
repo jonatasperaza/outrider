@@ -51,4 +51,34 @@ class StatusTest {
         server.run(0.05);
         assertEquals(Status.Brake.MEMORY, server.outrider.status().brake());
     }
+
+    @Test
+    void saysWhenItWaitsForChunksInSomeonesView() {
+        Simulation.Walker walker = server.player(0, 0);
+        server.run(5);
+        assertEquals(Status.Brake.NONE, server.outrider.status().brake());
+        walker.viewLoaded = false;
+        server.run(1);
+        assertEquals(Status.Brake.VIEW, server.outrider.status().brake());
+        walker.viewLoaded = true;
+        server.run(1);
+        assertEquals(Status.Brake.NONE, server.outrider.status().brake());
+    }
+
+    @Test
+    void saysWhenItWaitsForTheDisk() {
+        server.player(0, 0);
+        server.unsavedChunks = 500;
+        server.run(1);
+        assertEquals(Status.Brake.DISK, server.outrider.status().brake());
+        assertEquals(0, server.outrider.status().limit());
+    }
+
+    @Test
+    void aMemoryShortageMattersMoreThanAMissingView() {
+        server.player(0, 0).viewLoaded = false;
+        server.heap = 0.95;
+        server.run(5);
+        assertEquals(Status.Brake.MEMORY, server.outrider.status().brake());
+    }
 }

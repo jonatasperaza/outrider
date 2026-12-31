@@ -24,6 +24,7 @@ Same world, same route: four minutes at base, then an elytra flight. The server 
 - **While players mine or build**, it slowly generates the area around them, further out in the direction they were travelling.
 - **While they travel**, it follows the curve of their route and generates the next few seconds of it first, then a narrower strip further ahead.
 - **What players can see comes first.** It waits while anybody still has a missing chunk in view.
+- **It adapts to the machine.** While everybody stays put it keeps about half a second of work queued: 4 chunks at a time on a slow server, up to 16 on a fast one.
 - **It backs off.** It halves its work when ticks get long, pauses for ten seconds after a freeze, stops while memory is short and waits while Chunky is running.
 
 ## What it won't do
@@ -58,6 +59,7 @@ For operators.
 | `speedUpBelow` | 35 | Generate faster while the average tick is below this many milliseconds |
 | `slowDownAbove` | 45 | Generate slower while the average tick is above this many milliseconds |
 | `minFreeDiskGb` | 10 | Stop when the disk has less than this much space free |
+| `skipDimensions` | `["ae2:spatial_storage"]` | Dimensions to leave alone, for example `["minecraft:the_end"]`. Flat dimensions, such as the inside of a Compact Machine, are always skipped |
 | `dryRun` | false | Choose chunks and report them in `/outrider status`, but generate nothing |
 
 ## Compatibility

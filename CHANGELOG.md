@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Prepares land faster while players stay in one area, if the server can take it: up to 16 chunks at a time instead of a fixed 4. Slow servers stay at 4.
+- Skips flat dimensions, such as the inside of a Compact Machine. The new `skipDimensions` setting excludes others.
+- `/outrider status` now says when Outrider is waiting because a player still has missing chunks in view, and names the limit when it stops for lack of disk space.
+- Less work per tick with many players travelling at once.
+
 ## 0.1.0
 
 First release, for NeoForge on Minecraft 26.1.2 and 1.21.1.

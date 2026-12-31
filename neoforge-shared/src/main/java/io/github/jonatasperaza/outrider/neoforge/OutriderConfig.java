@@ -1,6 +1,7 @@
 package io.github.jonatasperaza.outrider.neoforge;
 
 import io.github.jonatasperaza.outrider.core.Settings;
+import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** The settings server owners are likely to touch. Everything else keeps the core's defaults. */
@@ -14,6 +15,7 @@ final class OutriderConfig {
     private static final ModConfigSpec.DoubleValue SLOW_DOWN_ABOVE;
     private static final ModConfigSpec.IntValue IDLE_RADIUS;
     private static final ModConfigSpec.IntValue MIN_FREE_DISK;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> SKIP_DIMENSIONS;
 
     static {
         Settings defaults = Settings.defaults();
@@ -32,6 +34,10 @@ final class OutriderConfig {
                 .defineInRange("idleRadius", defaults.idleRadius(), 0, MAX_IDLE_RADIUS);
         MIN_FREE_DISK = builder.comment("Stop when the world's disk has less than this many GB free.")
                 .defineInRange("minFreeDiskGb", 10, 0, 10_000);
+        SKIP_DIMENSIONS = builder.comment("Generate nothing in these dimensions, for example [\"minecraft:the_end\"].",
+                        "Flat dimensions are always skipped.")
+                .defineListAllowEmpty("skipDimensions", List.of("ae2:spatial_storage"), () -> "minecraft:the_end",
+                        value -> value instanceof String);
         SPEC = builder.build();
     }
 
@@ -42,8 +48,9 @@ final class OutriderConfig {
         Settings defaults = Settings.defaults();
         return new Settings(defaults.startingLimit(), MAX_CHUNKS.get(), SPEED_UP_BELOW.get(), SLOW_DOWN_ABOVE.get(),
                 defaults.freezeMillis(), defaults.freezePauseMillis(), defaults.heapPauseAbove(),
-                defaults.heapResumeBelow(), defaults.travelSpeed(), defaults.lookAheadSeconds(),
-                defaults.corridorHalfWidth(), IDLE_RADIUS.get(), defaults.idleLimit(), defaults.idleBelowMillis());
+                defaults.heapResumeBelow(), defaults.maxUnsavedChunks(), defaults.travelSpeed(),
+                defaults.lookAheadSeconds(), defaults.corridorHalfWidth(), IDLE_RADIUS.get(), defaults.minIdleLimit(), defaults.maxIdleLimit(),
+                defaults.idleBelowMillis());
     }
 
     static int idleRadius() {
@@ -57,6 +64,14 @@ final class OutriderConfig {
 
     static boolean dryRun() {
         return DRY_RUN.get();
+    }
+
+    static List<? extends String> skippedDimensions() {
+        return SKIP_DIMENSIONS.get();
+    }
+
+    static int minFreeDiskGb() {
+        return MIN_FREE_DISK.get();
     }
 
     static long minFreeDiskBytes() {

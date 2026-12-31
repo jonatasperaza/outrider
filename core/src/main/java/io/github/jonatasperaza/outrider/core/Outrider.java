@@ -25,10 +25,13 @@ public final class Outrider {
     /** Keeps a long walk over explored land from turning into thousands of lookups in one tick. */
     private static final int LOOKUPS_PER_TICK = 256;
     private static final int REMEMBERED_CHUNKS = 50_000;
+    /** Idle work in flight. Whoever sets off meanwhile waits this long for the generator, so it stays short. */
+    private static final double IDLE_BACKLOG_SECONDS = 0.5;
 
     private Settings settings;
     private final Terrain terrain;
     private Throttle throttle;
+    private final Pace pace = new Pace();
     private final Map<UUID, Scout> scouts = new LinkedHashMap<>();
     private final Set<ChunkKey> inFlight = new HashSet<>();
     private final LinkedHashSet<ChunkKey> finished = new LinkedHashSet<>();
@@ -36,6 +39,7 @@ public final class Outrider {
     private long travelTicks;
     private long fullViewTicks;
     private int limit;
+    private boolean viewsLoaded = true;
     private int turn;
 
     public Outrider(Settings settings, Terrain terrain) {
@@ -54,7 +58,8 @@ public final class Outrider {
     public List<ChunkKey> next(ServerView server) {
         followPlayers(server);
         limit = throttle.limit(server);
-        if (!server.players().stream().allMatch(PlayerView::viewLoaded)) {
+        viewsLoaded = server.players().stream().allMatch(PlayerView::viewLoaded);
+        if (!viewsLoaded) {
             return List.of();
         }
         List<Scout> travelling = scouts.values().stream().filter(Scout::isTravelling).toList();
@@ -62,12 +67,18 @@ public final class Outrider {
             return pick(travelling, limit);
         }
         if (server.averageTickMillis() < settings.idleBelowMillis()) {
-            return pick(List.copyOf(scouts.values()), Math.min(limit, settings.idleLimit()));
+            return pick(List.copyOf(scouts.values()), Math.min(limit, idleLimit(server.timeMillis())));
         }
         return List.of();
     }
 
+    private int idleLimit(long now) {
+        long backlog = Math.round(pace.chunksPerSecond(now) * IDLE_BACKLOG_SECONDS);
+        return Math.clamp(backlog, settings.minIdleLimit(), settings.maxIdleLimit());
+    }
+
     public void finished(ChunkKey chunk) {
+        pace.finishedOne();
         inFlight.remove(chunk);
         finishedCount++;
         finished.add(chunk);
@@ -78,8 +89,14 @@ public final class Outrider {
 
     public Status status() {
         int travellers = (int) scouts.values().stream().filter(Scout::isTravelling).count();
-        return new Status(throttle.brake(), limit, inFlight.size(), finishedCount, travellers,
+        return new Status(brake(), limit, inFlight.size(), finishedCount, travellers,
                 travelTicks == 0 ? Double.NaN : fullViewTicks / (double) travelTicks);
+    }
+
+    private Status.Brake brake() {
+        Status.Brake brake = throttle.brake();
+        boolean running = brake == Status.Brake.NONE || brake == Status.Brake.LONG_TICKS;
+        return running && !viewsLoaded ? Status.Brake.VIEW : brake;
     }
 
     public Plan planFor(UUID player) {

@@ -14,8 +14,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.chunk.storage.IOWorker;
 
-/** Reads tick times, memory and player positions. */
+/** Reads tick times, memory, unsaved chunks and player positions. */
 final class ServerSensors {
     private static final double NANOS_PER_MILLI = 1_000_000;
     /** Looking at every chunk around every player adds up on big servers. */
@@ -47,7 +48,7 @@ final class ServerSensors {
                 .map(player -> view(player, viewDistance))
                 .toList();
         return new ServerView((long) (now / NANOS_PER_MILLI), server.getAverageTickTimeNanos() / NANOS_PER_MILLI, gap,
-                heapAfterGc(), players);
+                heapAfterGc(), unsavedChunks(), players);
     }
 
     private void checkViews(int viewDistance) {
@@ -82,5 +83,16 @@ final class ServerSensors {
     private double heapAfterGc() {
         long used = heapPools.stream().mapToLong(pool -> pool.getCollectionUsage().getUsed()).sum();
         return used / (double) Runtime.getRuntime().maxMemory();
+    }
+
+    /** Mods that replace the game's chunk storage bring their own way of keeping up, so they count as zero. */
+    private int unsavedChunks() {
+        int most = 0;
+        for (ServerLevel level : server.getAllLevels()) {
+            if (level.getChunkSource().chunkScanner() instanceof IOWorker storage && storage.pendingWrites != null) {
+                most = Math.max(most, storage.pendingWrites.size());
+            }
+        }
+        return most;
     }
 }
