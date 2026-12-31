@@ -5,19 +5,29 @@ import io.github.jonatasperaza.outrider.core.ServerView;
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryPoolMXBean;
 import java.lang.management.MemoryType;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.SectionPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerChunkCache;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 /** Reads tick times, memory and player positions. */
 final class ServerSensors {
     private static final double NANOS_PER_MILLI = 1_000_000;
+    /** Looking at every chunk around every player adds up on big servers. */
+    private static final int VIEW_CHECK_TICKS = 4;
 
     private final MinecraftServer server;
     private final List<MemoryPoolMXBean> heapPools = ManagementFactory.getMemoryPoolMXBeans().stream()
             .filter(pool -> pool.getType() == MemoryType.HEAP && pool.getCollectionUsage() != null)
             .toList();
+    private final Set<UUID> waitingForChunks = new HashSet<>();
     private long lastTick = System.nanoTime();
+    private int ticks;
 
     ServerSensors(MinecraftServer server) {
         this.server = server;
@@ -29,6 +39,9 @@ final class ServerSensors {
         double gap = (now - lastTick) / NANOS_PER_MILLI;
         lastTick = now;
         int viewDistance = server.getPlayerList().getViewDistance();
+        if (ticks++ % VIEW_CHECK_TICKS == 0) {
+            checkViews(viewDistance);
+        }
         List<PlayerView> players = server.getPlayerList().getPlayers().stream()
                 .filter(player -> !player.isSpectator())
                 .map(player -> view(player, viewDistance))
@@ -37,9 +50,33 @@ final class ServerSensors {
                 heapAfterGc(), players);
     }
 
-    private static PlayerView view(ServerPlayer player, int viewDistance) {
+    private void checkViews(int viewDistance) {
+        waitingForChunks.clear();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (!isViewLoaded(player, viewDistance)) {
+                waitingForChunks.add(player.getUUID());
+            }
+        }
+    }
+
+    private static boolean isViewLoaded(ServerPlayer player, int viewDistance) {
+        ServerChunkCache chunks = ((ServerLevel) player.level()).getChunkSource();
+        int centerX = SectionPos.blockToSectionCoord(player.getBlockX());
+        int centerZ = SectionPos.blockToSectionCoord(player.getBlockZ());
+        for (int x = centerX - viewDistance; x <= centerX + viewDistance; x++) {
+            for (int z = centerZ - viewDistance; z <= centerZ + viewDistance; z++) {
+                if (!chunks.hasChunk(x, z)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    private PlayerView view(ServerPlayer player, int viewDistance) {
         String dimension = GameVersion.dimensionOf(player.level());
-        return new PlayerView(player.getUUID(), dimension, player.getX(), player.getZ(), viewDistance);
+        return new PlayerView(player.getUUID(), dimension, player.getX(), player.getZ(), viewDistance,
+                !waitingForChunks.contains(player.getUUID()));
     }
 
     private double heapAfterGc() {

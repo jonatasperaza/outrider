@@ -15,6 +15,9 @@ import java.util.stream.Collectors;
 /**
  * Chooses which chunks to generate before players reach them, and how many at a time.
  *
+ * <p>Works only on what the game leaves over. While any player still waits for a chunk within their view it returns
+ * nothing: both share one generator, so a chunk further away would delay one that is missing in front of somebody.
+ *
  * <p>Call {@link #next} once per tick, start every chunk it returns and report each one to {@link #finished}, whether
  * it worked or not. Not thread-safe: use it from the server thread.
  */
@@ -49,6 +52,9 @@ public final class Outrider {
     public List<ChunkKey> next(ServerView server) {
         followPlayers(server);
         limit = throttle.limit(server);
+        if (!server.players().stream().allMatch(PlayerView::viewLoaded)) {
+            return List.of();
+        }
         List<Scout> travelling = scouts.values().stream().filter(Scout::isTravelling).toList();
         if (!travelling.isEmpty()) {
             return pick(travelling, limit);

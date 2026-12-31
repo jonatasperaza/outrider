@@ -1,50 +1,80 @@
 package io.github.jonatasperaza.outrider.core;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** The targets from the design, with generator speeds measured on the real server. */
+/** What players see, with Outrider and the game sharing one generator. */
 class JourneyTest {
     @Test
     void aRunnerFindsTheTerrainReady() {
-        assertTrue(readyOnArrival(1, 5.6, 15, Simulation.VIEW) >= 0.95);
+        assertTrue(readyOnArrival(5.6, 15) >= 0.95);
     }
 
     @Test
-    void anElytraFlightHasAFiveChunkCorridorReady() {
-        assertTrue(readyOnArrival(1, 33, 22, 2) >= 0.99);
+    void anElytraFlightFindsTheTerrainReadyWhenTheGeneratorCanKeepUp() {
+        assertTrue(readyOnArrival(33, 60) >= 0.95);
     }
 
-    /** Four corridors need about 41 chunks per second. Falling behind must cost some chunks, not all of them. */
+    /** The view needs about 35 chunks per second, so there is nothing to spare for chunks further away. */
     @Test
-    void anOverloadedGeneratorStillKeepsMostOfFourCorridorsReady() {
-        assertTrue(readyOnArrival(4, 33, 36, 2) >= 0.75);
+    void anOverloadedGeneratorOnlyWorksOnWhatPlayersSee() {
+        assertEquals(visible(false, 1, 15), visible(true, 1, 15), 0.01);
+        assertEquals(visible(false, 4, 36), visible(true, 4, 36), 0.01);
     }
 
-    /** Share of the chunks within {@code halfWidth} of each path that existed when they came into view. */
-    private static double readyOnArrival(int players, double speed, double chunksPerSecond, int halfWidth) {
+    /** Someone's half-loaded view matters more than terrain ahead of somebody else. */
+    @Test
+    void waitsForEveryView() {
         Simulation server = new Simulation();
-        server.generatorSpeed = chunksPerSecond;
+        server.player(20, 0);
+        server.player(0, 0).viewLoaded = false;
+        server.run(10);
+        assertTrue(server.requested.isEmpty());
+    }
+
+    /** Average share of the players' views that is loaded during an elytra flight. */
+    private static double visible(boolean outrider, int players, double chunksPerSecond) {
+        Simulation server = server(outrider, chunksPerSecond);
         for (int i = 0; i < players; i++) {
-            server.player(speed, 0).z = i * 10_000;
+            server.player(33, 0).z = i * 10_000;
         }
+        double[] missing = {0, 0};
+        server.run(60, () -> server.walkers.forEach(walker -> {
+            missing[0] += server.missing(walker).size();
+            missing[1]++;
+        }));
+        int side = 2 * Simulation.VIEW + 1;
+        return 1 - missing[0] / missing[1] / (side * side);
+    }
+
+    /** Share of the chunks that existed when they came into view. */
+    private static double readyOnArrival(double speed, double chunksPerSecond) {
+        Simulation server = server(true, chunksPerSecond);
+        Simulation.Walker walker = server.player(speed, 0);
         server.run(60);
         Set<ChunkKey> seen = new HashSet<>();
         int[] ready = {0};
-        server.run(180, () -> {
-            for (Simulation.Walker walker : server.walkers) {
-                for (int side = -halfWidth; side <= halfWidth; side++) {
-                    ChunkKey chunk = new ChunkKey(Simulation.OVERWORLD, walker.chunkX() + Simulation.VIEW,
-                            walker.chunkZ() + side);
-                    if (seen.add(chunk) && server.generated.contains(chunk)) {
-                        ready[0]++;
-                    }
+        server.run(60, () -> {
+            for (int side = -Simulation.VIEW; side <= Simulation.VIEW; side++) {
+                ChunkKey chunk = new ChunkKey(Simulation.OVERWORLD, walker.chunkX() + Simulation.VIEW,
+                        walker.chunkZ() + side);
+                if (seen.add(chunk) && server.generated.contains(chunk)) {
+                    ready[0]++;
                 }
             }
         });
         return ready[0] / (double) seen.size();
+    }
+
+    private static Simulation server(boolean outrider, double chunksPerSecond) {
+        Simulation server = new Simulation();
+        server.outriderEnabled = outrider;
+        server.gameLoadsViews = true;
+        server.generatorSpeed = chunksPerSecond;
+        return server;
     }
 }

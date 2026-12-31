@@ -2,6 +2,7 @@ package io.github.jonatasperaza.outrider.core;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -14,6 +15,7 @@ final class Simulation {
     static final String OVERWORLD = "minecraft:overworld";
     static final int VIEW = 8;
     private static final int TICK_MILLIS = 50;
+    private static final int GAME_SLOTS = 4;
 
     final Set<ChunkKey> generated = new HashSet<>();
     final List<ChunkKey> requested = new ArrayList<>();
@@ -25,7 +27,11 @@ final class Simulation {
     /** Chunks per second. Zero leaves every request in flight. */
     double generatorSpeed;
     long time;
+    /** Makes the generator also work on what players see, like the game does, nearest chunks first. */
+    boolean gameLoadsViews;
+    boolean outriderEnabled = true;
     private final Deque<ChunkKey> queue = new ArrayDeque<>();
+    private final Set<ChunkKey> queuedByGame = new HashSet<>();
     private double generatorCredit;
 
     Simulation() {
@@ -50,19 +56,69 @@ final class Simulation {
         for (int tick = 0; tick < Math.round(seconds * 1000 / TICK_MILLIS); tick++) {
             time += TICK_MILLIS;
             walkers.forEach(walker -> walker.move(TICK_MILLIS / 1000.0));
-            List<ChunkKey> next = outrider.next(new ServerView(time, tickMillis, worstTickMillis, heap,
-                    walkers.stream().map(Walker::view).toList()));
-            requested.addAll(next);
-            queue.addAll(next);
+            if (outriderEnabled) {
+                List<ChunkKey> next = outrider.next(new ServerView(time, tickMillis, worstTickMillis, heap,
+                        walkers.stream().map(walker -> walker.view(walker.viewLoaded
+                                && (!gameLoadsViews || missing(walker).isEmpty())))
+                                .toList()));
+                requested.addAll(next);
+                queue.addAll(next);
+            }
             generatorCredit = Math.min(generatorCredit + generatorSpeed * TICK_MILLIS / 1000, Math.max(1, generatorSpeed));
-            while (generatorCredit >= 1 && !queue.isEmpty()) {
+            while (generatorCredit >= 1 && generateOne()) {
                 generatorCredit--;
-                ChunkKey done = queue.poll();
-                generated.add(done);
-                outrider.finished(done);
             }
             everyTick.run();
         }
+    }
+
+    /** The game feeds the generator a few chunks at a time, so a flood of other requests starves it. */
+    private void queueViews() {
+        for (Walker walker : walkers) {
+            for (ChunkKey chunk : missing(walker)) {
+                if (queuedByGame.size() >= GAME_SLOTS) {
+                    return;
+                }
+                if (!queue.contains(chunk)) {
+                    queue.add(chunk);
+                    queuedByGame.add(chunk);
+                }
+            }
+        }
+    }
+
+    private boolean generateOne() {
+        if (gameLoadsViews) {
+            queueViews();
+        }
+        ChunkKey done = queue.poll();
+        if (done == null) {
+            return false;
+        }
+        generated.add(done);
+        if (!queuedByGame.remove(done)) {
+            outrider.finished(done);
+        }
+        return true;
+    }
+
+    /** Chunks within the walker's view that do not exist yet, nearest first. */
+    List<ChunkKey> missing(Walker walker) {
+        List<ChunkKey> missing = new ArrayList<>();
+        for (int x = -VIEW; x <= VIEW; x++) {
+            for (int z = -VIEW; z <= VIEW; z++) {
+                ChunkKey chunk = new ChunkKey(walker.dimension, walker.chunkX() + x, walker.chunkZ() + z);
+                if (!generated.contains(chunk)) {
+                    missing.add(chunk);
+                }
+            }
+        }
+        missing.sort(Comparator.comparingInt(chunk -> distance(chunk, walker)));
+        return missing;
+    }
+
+    private static int distance(ChunkKey chunk, Walker walker) {
+        return Math.max(Math.abs(chunk.x() - walker.chunkX()), Math.abs(chunk.z() - walker.chunkZ()));
     }
 
     int inFlight() {
@@ -82,6 +138,7 @@ final class Simulation {
         double speedX;
         double speedZ;
         String dimension = OVERWORLD;
+        boolean viewLoaded = true;
         DoubleUnaryOperator wobble = seconds -> 0;
         private double seconds;
 
@@ -105,8 +162,8 @@ final class Simulation {
             return Math.floorDiv((int) Math.floor(z), 16);
         }
 
-        PlayerView view() {
-            return new PlayerView(id, dimension, x, z, VIEW);
+        PlayerView view(boolean loaded) {
+            return new PlayerView(id, dimension, x, z, VIEW, loaded);
         }
     }
 }

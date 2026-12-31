@@ -88,7 +88,7 @@ class ChoiceTest {
         List<ChunkKey> requested = new ArrayList<>();
         for (int tick = 0; tick < 200; tick++) {
             List<ChunkKey> next = outrider.next(new ServerView(tick * 50L, 20, 20, 0.5,
-                    List.of(new PlayerView(new UUID(0, 0), Simulation.OVERWORLD, tick, 0, Simulation.VIEW))));
+                    List.of(new PlayerView(new UUID(0, 0), Simulation.OVERWORLD, tick, 0, Simulation.VIEW, true))));
             next.forEach(outrider::finished);
             requested.addAll(next);
         }
