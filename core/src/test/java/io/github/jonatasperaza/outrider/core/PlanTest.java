@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.UUID;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class PlanTest {
@@ -25,6 +26,21 @@ class PlanTest {
         server.run(20);
         int nearest = server.outrider.planFor(walker.id).ahead().stream().mapToInt(ChunkKey::x).min().orElseThrow();
         assertTrue(nearest - walker.chunkX() <= Simulation.VIEW + 1);
+    }
+
+    /** Real trails bend gently. Two and a half degrees per second is a wide elytra turn. */
+    @Test
+    void bendsWithTheRoute() {
+        Simulation.Walker walker = server.unlimited().player(33, 0);
+        walker.turnRate = Math.toRadians(2.5);
+        server.run(20);
+        Set<ChunkKey> plan = Set.copyOf(server.outrider.planFor(walker.id).ahead());
+        server.run(10);
+        assertTrue(plan.contains(new ChunkKey(Simulation.OVERWORLD, walker.chunkX(), walker.chunkZ())));
+        double angle = Math.atan2(walker.speedZ, walker.speedX);
+        ChunkKey ahead = new ChunkKey(Simulation.OVERWORLD, walker.chunkX() + (int) Math.round(8 * Math.cos(angle)),
+                walker.chunkZ() + (int) Math.round(8 * Math.sin(angle)));
+        assertTrue(plan.contains(ahead));
     }
 
     @Test

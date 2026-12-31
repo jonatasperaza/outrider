@@ -4,16 +4,16 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * The chunks around a player, nearest first, as a rectangle that grows on all four sides. The sides the player tends to
- * face grow faster. Starts over when the player moves away or faces somewhere else.
+ * The chunks around a player, nearest first, as a rectangle that grows on all four sides. The side the player is
+ * heading for grows faster. Starts over when the player moves away or their heading changes.
  */
 final class IdleArea {
     private static final int BLOCKS_PER_CHUNK = 16;
     private static final int RESTART_DISTANCE = 4;
     private static final double RESTART_TURN = 0.25;
     /**
-     * How much faster the side they face grows. More helps those who leave that way a little and leaves everyone else
-     * with too little terrain.
+     * How much faster the side they are heading for grows. More helps those who go on that way a little and leaves
+     * everyone else with too little terrain.
      */
     private static final double LEAN = 0.35;
 

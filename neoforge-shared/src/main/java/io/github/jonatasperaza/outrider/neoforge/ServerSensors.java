@@ -14,7 +14,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.Vec3;
 
 /** Reads tick times, memory and player positions. */
 final class ServerSensors {
@@ -76,8 +75,7 @@ final class ServerSensors {
 
     private PlayerView view(ServerPlayer player, int viewDistance) {
         String dimension = GameVersion.dimensionOf(player.level());
-        Vec3 look = player.getLookAngle();
-        return new PlayerView(player.getUUID(), dimension, player.getX(), player.getZ(), look.x, look.z, viewDistance,
+        return new PlayerView(player.getUUID(), dimension, player.getX(), player.getZ(), viewDistance,
                 !waitingForChunks.contains(player.getUUID()));
     }
 

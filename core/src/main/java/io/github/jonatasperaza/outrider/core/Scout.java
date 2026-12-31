@@ -25,7 +25,7 @@ final class Scout {
 
     void follow(PlayerView player, long now) {
         motion.moveTo(now, player.dimension(), player.x(), player.z());
-        heading.follow(player, now);
+        heading.follow(player);
         if (!isTravelling()) {
             cone = List.of();
             ahead.clear();
@@ -33,8 +33,8 @@ final class Scout {
             surroundings.follow(player, heading);
         } else if (now >= nextPlan) {
             nextPlan = now + REPLAN_MILLIS;
-            cone = TravelCone.chunksAhead(player, motion, settings, 0);
-            ahead = new ArrayDeque<>(TravelCone.chunksAhead(player, motion, settings, MIN_LEAD_SECONDS));
+            cone = TravelCone.chunksAhead(player, Route.of(motion), settings, 0);
+            ahead = new ArrayDeque<>(TravelCone.chunksAhead(player, Route.of(motion), settings, MIN_LEAD_SECONDS));
         }
     }
 

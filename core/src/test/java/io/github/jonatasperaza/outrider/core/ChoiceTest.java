@@ -88,7 +88,7 @@ class ChoiceTest {
         List<ChunkKey> requested = new ArrayList<>();
         for (int tick = 0; tick < 200; tick++) {
             List<ChunkKey> next = outrider.next(new ServerView(tick * 50L, 20, 20, 0.5,
-                    List.of(new PlayerView(new UUID(0, 0), Simulation.OVERWORLD, tick, 0, 0, 0, Simulation.VIEW, true))));
+                    List.of(new PlayerView(new UUID(0, 0), Simulation.OVERWORLD, tick, 0, Simulation.VIEW, true))));
             next.forEach(outrider::finished);
             requested.addAll(next);
         }
@@ -116,35 +116,54 @@ class ChoiceTest {
         assertTrue(server.requested.stream().allMatch(chunk -> distance(chunk, walker) <= 32));
     }
 
+    /** Someone who stops on the way usually goes on in the same direction. */
     @Test
-    void idleWorkReachesFurtherWhereThePlayerKeepsLooking() {
-        server.generatorSpeed = 5;
-        server.player(0, 0).look = seconds -> 0;
+    void idleWorkReachesFurtherAlongTheRouteThatLedThere() {
+        Simulation.Walker walker = arrivesFromTheWest();
         server.run(180);
-        int east = server.requested.stream().mapToInt(ChunkKey::x).max().orElseThrow();
-        int west = -server.requested.stream().mapToInt(ChunkKey::x).min().orElseThrow();
-        assertTrue(east >= west + 5, east + " east, " + west + " west");
-        assertTrue(west > Simulation.VIEW, "never leaves the other side bare");
+        assertTrue(reach(walker, 1) >= reach(walker, -1) + 5, reach(walker, 1) + " ahead, " + reach(walker, -1) + " behind");
+        assertTrue(reach(walker, -1) > Simulation.VIEW, "never leaves the way back bare");
     }
 
     @Test
-    void lookingAroundKeepsIdleWorkEven() {
+    void walkingAroundAHomeKeepsIdleWorkEven() {
         server.generatorSpeed = 5;
-        server.player(0, 0).look = seconds -> seconds;
+        Simulation.Walker walker = server.player(3, 0);
+        walker.turnRate = 0.5;
         server.run(180);
-        int east = server.requested.stream().mapToInt(ChunkKey::x).max().orElseThrow();
-        int west = -server.requested.stream().mapToInt(ChunkKey::x).min().orElseThrow();
-        assertEquals(east, west, 1);
+        assertEquals(reach(walker, 1), reach(walker, -1), 2);
     }
 
     @Test
-    void lookingSomewhereStillFillsTheWholeRadius() {
-        server.player(0, 0).look = seconds -> 0.7;
+    void idleWorkStillFillsTheWholeRadiusAfterATrip() {
+        Simulation.Walker walker = arrivesFromTheWest();
+        server.generatorSpeed = 1000;
         server.run(400);
-        int side = 2 * 32 + 1;
-        int viewSide = 2 * Simulation.VIEW + 1;
-        assertEquals(side * side - viewSide * viewSide, Set.copyOf(server.requested).size());
-        assertEquals(server.requested.size(), Set.copyOf(server.requested).size());
+        int west = walker.chunkX() - 32;
+        for (int x = west; x <= west + 64; x++) {
+            for (int z = walker.chunkZ() - 32; z <= walker.chunkZ() + 32; z++) {
+                boolean inView = distance(new ChunkKey(Simulation.OVERWORLD, x, z), walker) <= Simulation.VIEW;
+                assertTrue(inView || server.generated.contains(new ChunkKey(Simulation.OVERWORLD, x, z)));
+            }
+        }
+    }
+
+    private Simulation.Walker arrivesFromTheWest() {
+        Simulation.Walker walker = server.player(10, 0);
+        server.heap = 0.95;
+        server.run(90);
+        walker.speedX = 0;
+        server.run(10);
+        assertTrue(server.requested.isEmpty(), "a full heap keeps the trip itself from generating anything");
+        server.heap = 0.5;
+        server.generatorSpeed = 5;
+        return walker;
+    }
+
+    /** How many chunks idle work got to on one side, straight along x. */
+    private int reach(Simulation.Walker walker, int side) {
+        return server.requested.stream().filter(chunk -> Math.abs(chunk.z() - walker.chunkZ()) <= 2)
+                .mapToInt(chunk -> (chunk.x() - walker.chunkX()) * side).max().orElseThrow();
     }
 
     @Test

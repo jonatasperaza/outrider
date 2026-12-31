@@ -1,52 +1,66 @@
 package io.github.jonatasperaza.outrider.core;
 
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
- * The chunks a travelling player is about to see. As wide as their view up close, a narrow corridor at the far end.
- * The corridor comes first, so when the generator falls behind the sides are what gets dropped.
+ * The chunks a travelling player is about to see. As wide as their view up close, a narrow corridor at the far end, and
+ * bent along their {@link Route}. The corridor comes first, so when the generator falls behind the sides are what gets
+ * dropped.
  *
  * <p>Leaves out the chunks that come into view within {@code leadSeconds}.
  */
 final class TravelCone {
     private static final int BLOCKS_PER_CHUNK = 16;
     private static final double MAX_LENGTH = 96;
+    /** In chunks. Small enough to touch every chunk of a slanted or bent strip. */
+    private static final double STEP = 0.5;
 
     private TravelCone() {
     }
 
-    static List<ChunkKey> chunksAhead(PlayerView player, Motion motion, Settings settings, double leadSeconds) {
-        double speed = motion.speed();
-        double forwardX = motion.velocityX() / speed;
-        double forwardZ = motion.velocityZ() / speed;
-        int playerX = (int) Math.floor(player.x() / BLOCKS_PER_CHUNK);
-        int playerZ = (int) Math.floor(player.z() / BLOCKS_PER_CHUNK);
+    static List<ChunkKey> chunksAhead(PlayerView player, Route route, Settings settings, double leadSeconds) {
         int view = player.viewDistance();
-        double length = Math.min(speed * settings.lookAheadSeconds() / BLOCKS_PER_CHUNK, MAX_LENGTH);
+        double length = Math.min(route.speed() * settings.lookAheadSeconds() / BLOCKS_PER_CHUNK, MAX_LENGTH);
         double reach = view + length;
-        double nearest = view + Math.min(speed * leadSeconds / BLOCKS_PER_CHUNK, length / 2);
+        double nearest = view + Math.min(route.speed() * leadSeconds / BLOCKS_PER_CHUNK, length / 2);
 
-        List<Candidate> candidates = new ArrayList<>();
-        int range = (int) Math.ceil(reach);
-        for (int offsetX = -range; offsetX <= range; offsetX++) {
-            for (int offsetZ = -range; offsetZ <= range; offsetZ++) {
-                double ahead = offsetX * forwardX + offsetZ * forwardZ;
-                double aside = Math.abs(offsetX * forwardZ - offsetZ * forwardX);
-                double progress = Math.clamp((ahead - nearest) / (reach - nearest), 0, 1);
-                double halfWidth = view + 0.5 - (view - settings.corridorHalfWidth()) * progress;
-                if (ahead > nearest && ahead <= reach && aside <= halfWidth) {
-                    boolean corridor = aside <= settings.corridorHalfWidth() + 0.5;
-                    ChunkKey chunk = new ChunkKey(player.dimension(), playerX + offsetX, playerZ + offsetZ);
-                    candidates.add(new Candidate(chunk, corridor, ahead));
-                }
+        Set<ChunkKey> corridor = new LinkedHashSet<>();
+        Set<ChunkKey> sides = new LinkedHashSet<>();
+        double x = player.x() / BLOCKS_PER_CHUNK;
+        double z = player.z() / BLOCKS_PER_CHUNK;
+        for (double ahead = STEP; ahead <= reach; ahead += STEP) {
+            double angle = route.angleAfter(ahead * BLOCKS_PER_CHUNK);
+            double forwardX = Math.cos(angle);
+            double forwardZ = Math.sin(angle);
+            x += forwardX * STEP;
+            z += forwardZ * STEP;
+            if (ahead <= nearest) {
+                continue;
+            }
+            double progress = (ahead - nearest) / (reach - nearest);
+            double halfWidth = view - (view - settings.corridorHalfWidth()) * progress;
+            for (double aside = 0; aside <= halfWidth; aside += STEP) {
+                Set<ChunkKey> strip = aside <= settings.corridorHalfWidth() ? corridor : sides;
+                addUnseen(strip, player, x - forwardZ * aside, z + forwardX * aside);
+                addUnseen(strip, player, x + forwardZ * aside, z - forwardX * aside);
             }
         }
-        candidates.sort(Comparator.comparing(Candidate::corridor).reversed().thenComparingDouble(Candidate::ahead));
-        return candidates.stream().map(Candidate::chunk).toList();
+        sides.removeAll(corridor);
+        List<ChunkKey> chunks = new ArrayList<>(corridor);
+        chunks.addAll(sides);
+        return chunks;
     }
 
-    private record Candidate(ChunkKey chunk, boolean corridor, double ahead) {
+    private static void addUnseen(Set<ChunkKey> strip, PlayerView player, double x, double z) {
+        int chunkX = (int) Math.floor(x);
+        int chunkZ = (int) Math.floor(z);
+        int distanceX = Math.abs(chunkX - (int) Math.floor(player.x() / BLOCKS_PER_CHUNK));
+        int distanceZ = Math.abs(chunkZ - (int) Math.floor(player.z() / BLOCKS_PER_CHUNK));
+        if (Math.max(distanceX, distanceZ) > player.viewDistance()) {
+            strip.add(new ChunkKey(player.dimension(), chunkX, chunkZ));
+        }
     }
 }
