@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- **Fabric on Minecraft 1.20.1 and 1.21.1.** Needs Fabric API. Settings are in `config/outrider.properties`. Tested with C2ME, VMP, Krypton, Chunky, Distant Horizons, Noisium, ModernFix, ServerCore, Lithium, FerriteCore, Starlight, ScalableLux, Terralith, Tectonic and TerraBlender. Moonrise for Fabric 1.21.1 crashes at startup with Fabric API, with or without Outrider.
+- With two cores, 90 seconds at base and a 30 second flight on Fabric, players had 91% of their view loaded on 1.20.1 and 66% on 1.21.1, against 56% and 39% without Outrider (two runs each).
+- NeoForge and Forge behave as in 0.3.0. Their code was only reorganised to share it with Fabric.
+
 ## 0.3.0
 
 - **Forge on Minecraft 1.20.1.** Tested on Forge 47.4.32 with Chunky, Distant Horizons, Noisium, ModernFix, ServerCore, Radium, Starlight, FerriteCore, Terralith, Tectonic and TerraBlender.
