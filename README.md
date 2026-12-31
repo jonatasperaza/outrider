@@ -1,35 +1,44 @@
 # Outrider
 
-Server-side Minecraft mod that generates the terrain ahead of your players and backs off when the server gets busy. Players don't need to install it.
+Server-side Minecraft mod that generates terrain while your server has time to spare, so it is there when players set off. Players don't need to install it.
 
-Early development: Minecraft 26.1.2, NeoForge 26.1.2.94 or newer, Java 25.
+Early development. Minecraft 26.1.2 and 1.21.1, NeoForge.
 
 ## What it does
 
-- **Travelling players** get the chunks in front of them, starting with a five-chunk corridor and widening while the generator keeps up.
-- **Idle servers** slowly fill the area around each player.
-- **Busy servers** come first. Outrider halves its work when ticks get long, waits 10 seconds after a freeze and stops while memory is short.
+- **While players mine or build**, it slowly generates the area around them.
+- **While they travel**, it generates what lies in their direction, starting with a five-chunk corridor.
+- **What players can see comes first.** Outrider waits while anybody still has a missing chunk within their view distance. It also halves its work when ticks get long, pauses for 10 seconds after a freeze and stops while memory is short.
+
+It does not make generation faster. On a long flight over new land with a server that can't keep up, you get the same as without it once the prepared area ends.
 
 Chunks are requested through the game's own chunk system and nothing ticks inside them.
 
 ## Commands
 
-`/outrider status`, `/outrider pause` and `/outrider resume`, for operators. Settings are in `config/outrider-common.toml`. Set `dryRun = true` to watch its choices without generating anything.
+For operators:
+
+- `/outrider status`, `/outrider pause`, `/outrider resume`
+- `/outrider idle <chunks>` sets how far to generate around players who stay in one area. The default is 32, about 85 MB per area. 0 turns it off.
+- `/outrider map` gives you a map that shows what is planned (yellow), generating (red) and ready (green).
+
+ Settings are in `config/outrider-common.toml`. Set `dryRun = true` to watch its choices without generating anything.
 
 ## How the code is organised
 
-Ports and adapters, in two Gradle modules:
+Ports and adapters:
 
-| Module | Contents |
+| Folder | Contents |
 |---|---|
 | `core` | The algorithm, in plain Java. It cannot import Minecraft because the module doesn't depend on it. |
-| `neoforge` | Reads the server, calls the core once per tick and generates what it asks for. |
+| `neoforge-shared` | Reads the server, calls the core once per tick and generates what it asks for. |
+| `versions` | One module per Minecraft version, with the few calls that differ between them. |
 
-The core has one way in, `Outrider.next(ServerView)`, and asks the world one question, `Terrain.needsGeneration`. Tests plug in a simulated server at the same two points. A Fabric version would be another small module next to `neoforge`.
+The core has one way in, `Outrider.next(ServerView)`, and asks the world one question, `Terrain.needsGeneration`. Tests plug in a simulated server at the same two points.
 
 ## Building
 
-`./gradlew build` with Java 25 available. `./gradlew :core:test` runs the simulations in a few seconds.
+`./gradlew build` with Java 21 and 25 available. `./gradlew :core:test` runs the simulations in a few seconds.
 
 ## Similar projects
 
