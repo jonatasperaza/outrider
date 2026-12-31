@@ -61,7 +61,7 @@ For operators.
 | Setting | Default | What it does |
 |---|---|---|
 | `idleRadius` | 32 | How many chunks to fill around players who stay in one area. About 85 MB per area at 32, 340 MB at 64, 1.3 GB at 128 |
-| `maxChunks` | 32 | Most chunks generating at the same time |
+| `maxChunks` | 16 | Most chunks generating at the same time. With more, chunks the game needs for a player's view can wait behind these |
 | `speedUpBelow` | 35 | Generate faster while the average tick is below this many milliseconds |
 | `slowDownAbove` | 45 | Generate slower while the average tick is above this many milliseconds |
 | `minFreeDiskGb` | 10 | Stop when the disk has less than this much space free |

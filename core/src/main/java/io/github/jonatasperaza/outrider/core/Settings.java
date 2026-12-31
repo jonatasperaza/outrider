@@ -26,6 +26,6 @@ public record Settings(
     }
 
     public static Settings defaults() {
-        return new Settings(2, 32, 35, 45, 1000, 10_000, 0.85, 0.75, 64, 4, 30, 4, 32, 4, 16, 30);
+        return new Settings(2, 16, 35, 45, 1000, 10_000, 0.85, 0.75, 64, 4, 30, 4, 32, 4, 16, 30);
     }
 }

@@ -29,11 +29,12 @@ class ThrottleTest {
         assertEquals(7, server.inFlight());
     }
 
+    /** With 32, chunks the game wanted for the player's view waited behind ours and showed up late. */
     @Test
     void neverPassesTheMaximum() {
         server.tickMillis = 20;
         server.run(60);
-        assertEquals(32, server.inFlight());
+        assertEquals(16, server.inFlight());
     }
 
     @Test
