@@ -69,8 +69,9 @@ final class ConeMap {
             if (id != null && (isMap(player.getMainHandItem(), id) || isMap(player.getOffhandItem(), id))) {
                 Plan plan = outrider.planFor(player.getUUID());
                 draw(((ServerLevel) player.level()).getMapData(id), player, plan);
-                GameVersion.showAboveHotbar(player, Component.literal("%.0f m/s, %d chunks ahead. %s".formatted(plan.speed(),
-                        plan.ahead().size(), status)));
+                String cone = plan.ahead().isEmpty() ? ""
+                        : "%.0f m/s, %d chunks ahead. ".formatted(plan.speed(), plan.ahead().size());
+                GameVersion.showAboveHotbar(player, Component.literal(cone + status));
             }
         }
     }
