@@ -12,23 +12,25 @@ final class Scout {
 
     private final Settings settings;
     private final Motion motion = new Motion();
-    private final IdleRings surroundings;
+    private final Heading heading = new Heading();
+    private final IdleArea surroundings;
     private List<ChunkKey> cone = List.of();
     private Deque<ChunkKey> ahead = new ArrayDeque<>();
     private long nextPlan = Long.MIN_VALUE;
 
     Scout(Settings settings) {
         this.settings = settings;
-        this.surroundings = new IdleRings(settings.idleRadius());
+        this.surroundings = new IdleArea(settings.idleRadius());
     }
 
     void follow(PlayerView player, long now) {
         motion.moveTo(now, player.dimension(), player.x(), player.z());
+        heading.follow(player, now);
         if (!isTravelling()) {
             cone = List.of();
             ahead.clear();
             nextPlan = now;
-            surroundings.follow(player);
+            surroundings.follow(player, heading);
         } else if (now >= nextPlan) {
             nextPlan = now + REPLAN_MILLIS;
             cone = TravelCone.chunksAhead(player, motion, settings, 0);

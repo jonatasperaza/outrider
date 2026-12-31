@@ -140,6 +140,8 @@ final class Simulation {
         String dimension = OVERWORLD;
         boolean viewLoaded = true;
         DoubleUnaryOperator wobble = seconds -> 0;
+        /** The angle they look at, in radians from east. Null looks straight down. */
+        DoubleUnaryOperator look;
         private double seconds;
 
         Walker(UUID id, double speedX, double speedZ) {
@@ -163,7 +165,9 @@ final class Simulation {
         }
 
         PlayerView view(boolean loaded) {
-            return new PlayerView(id, dimension, x, z, VIEW, loaded);
+            double angle = look == null ? 0 : look.applyAsDouble(seconds);
+            double level = look == null ? 0 : 1;
+            return new PlayerView(id, dimension, x, z, level * Math.cos(angle), level * Math.sin(angle), VIEW, loaded);
         }
     }
 }

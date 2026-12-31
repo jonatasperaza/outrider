@@ -88,7 +88,7 @@ class ChoiceTest {
         List<ChunkKey> requested = new ArrayList<>();
         for (int tick = 0; tick < 200; tick++) {
             List<ChunkKey> next = outrider.next(new ServerView(tick * 50L, 20, 20, 0.5,
-                    List.of(new PlayerView(new UUID(0, 0), Simulation.OVERWORLD, tick, 0, Simulation.VIEW, true))));
+                    List.of(new PlayerView(new UUID(0, 0), Simulation.OVERWORLD, tick, 0, 0, 0, Simulation.VIEW, true))));
             next.forEach(outrider::finished);
             requested.addAll(next);
         }
@@ -114,6 +114,37 @@ class ChoiceTest {
         int viewSide = 2 * Simulation.VIEW + 1;
         assertEquals(side * side - viewSide * viewSide, server.requested.size());
         assertTrue(server.requested.stream().allMatch(chunk -> distance(chunk, walker) <= 32));
+    }
+
+    @Test
+    void idleWorkReachesFurtherWhereThePlayerKeepsLooking() {
+        server.generatorSpeed = 5;
+        server.player(0, 0).look = seconds -> 0;
+        server.run(180);
+        int east = server.requested.stream().mapToInt(ChunkKey::x).max().orElseThrow();
+        int west = -server.requested.stream().mapToInt(ChunkKey::x).min().orElseThrow();
+        assertTrue(east >= west + 5, east + " east, " + west + " west");
+        assertTrue(west > Simulation.VIEW, "never leaves the other side bare");
+    }
+
+    @Test
+    void lookingAroundKeepsIdleWorkEven() {
+        server.generatorSpeed = 5;
+        server.player(0, 0).look = seconds -> seconds;
+        server.run(180);
+        int east = server.requested.stream().mapToInt(ChunkKey::x).max().orElseThrow();
+        int west = -server.requested.stream().mapToInt(ChunkKey::x).min().orElseThrow();
+        assertEquals(east, west, 1);
+    }
+
+    @Test
+    void lookingSomewhereStillFillsTheWholeRadius() {
+        server.player(0, 0).look = seconds -> 0.7;
+        server.run(400);
+        int side = 2 * 32 + 1;
+        int viewSide = 2 * Simulation.VIEW + 1;
+        assertEquals(side * side - viewSide * viewSide, Set.copyOf(server.requested).size());
+        assertEquals(server.requested.size(), Set.copyOf(server.requested).size());
     }
 
     @Test
