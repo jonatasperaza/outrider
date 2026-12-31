@@ -81,6 +81,10 @@ For operators.
 
 Open an [issue](https://github.com/jonatasperaza/outrider/issues) with your Minecraft version, your modpack or mod list, what `/outrider status` says and the server's `latest.log`.
 
+## Support
+
+Outrider is free. If it helps your server, you can [sponsor its development](https://github.com/sponsors/jonatasperaza).
+
 ## Building
 
 `./gradlew build` with Java 21 and 25 available. The jars end up in `versions/<minecraft>/build/libs`. `./gradlew :core:test` runs the simulations in a few seconds.
