@@ -1,0 +1,97 @@
+package io.github.jonatasperaza.outrider.core;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+/**
+ * Chooses which chunks to generate before players reach them, and how many at a time.
+ *
+ * <p>Call {@link #next} once per tick, start every chunk it returns and report each one to {@link #finished}, whether
+ * it worked or not. Not thread-safe: use it from the server thread.
+ */
+public final class Outrider {
+    /** Keeps a long walk over explored land from turning into thousands of lookups in one tick. */
+    private static final int LOOKUPS_PER_TICK = 256;
+    private static final int REMEMBERED_CHUNKS = 50_000;
+
+    private final Settings settings;
+    private final Terrain terrain;
+    private final Throttle throttle;
+    private final Map<UUID, Scout> scouts = new LinkedHashMap<>();
+    private final Set<ChunkKey> inFlight = new HashSet<>();
+    private final LinkedHashSet<ChunkKey> finished = new LinkedHashSet<>();
+    private int turn;
+
+    public Outrider(Settings settings, Terrain terrain) {
+        this.settings = settings;
+        this.terrain = terrain;
+        this.throttle = new Throttle(settings);
+    }
+
+    /** The chunks to start generating now, most urgent first. */
+    public List<ChunkKey> next(ServerView server) {
+        followPlayers(server);
+        int limit = throttle.limit(server);
+        List<Scout> travelling = scouts.values().stream().filter(Scout::isTravelling).toList();
+        if (!travelling.isEmpty()) {
+            return pick(travelling, limit);
+        }
+        if (server.averageTickMillis() < settings.idleBelowMillis()) {
+            return pick(List.copyOf(scouts.values()), Math.min(limit, settings.idleLimit()));
+        }
+        return List.of();
+    }
+
+    public void finished(ChunkKey chunk) {
+        inFlight.remove(chunk);
+        finished.add(chunk);
+        if (finished.size() > REMEMBERED_CHUNKS) {
+            finished.removeFirst();
+        }
+    }
+
+    private void followPlayers(ServerView server) {
+        scouts.keySet().retainAll(server.players().stream().map(PlayerView::id).collect(Collectors.toSet()));
+        for (PlayerView player : server.players()) {
+            scouts.computeIfAbsent(player.id(), id -> new Scout(settings)).follow(player, server.timeMillis());
+        }
+    }
+
+    /** Takes one chunk per scout in turns, so a fast player cannot use up everyone's share. */
+    private List<ChunkKey> pick(List<Scout> candidates, int limit) {
+        List<ChunkKey> picked = new ArrayList<>();
+        Deque<Scout> queue = new ArrayDeque<>(candidates);
+        for (int skipped = queue.isEmpty() ? 0 : turn % queue.size(); skipped > 0; skipped--) {
+            queue.addLast(queue.removeFirst());
+        }
+        for (int lookups = 0; lookups < LOOKUPS_PER_TICK && inFlight.size() < limit && !queue.isEmpty(); lookups++) {
+            Scout scout = queue.removeFirst();
+            ChunkKey chunk = scout.next();
+            if (chunk == null) {
+                continue;
+            }
+            if (isWanted(chunk)) {
+                inFlight.add(chunk);
+                picked.add(chunk);
+                turn++;
+                queue.addLast(scout);
+            } else {
+                queue.addFirst(scout);
+            }
+        }
+        return picked;
+    }
+
+    private boolean isWanted(ChunkKey chunk) {
+        return !inFlight.contains(chunk) && !finished.contains(chunk) && terrain.needsGeneration(chunk);
+    }
+}

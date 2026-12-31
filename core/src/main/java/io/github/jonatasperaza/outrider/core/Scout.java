@@ -1,0 +1,41 @@
+package io.github.jonatasperaza.outrider.core;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+/** Suggests chunks for one player: the way ahead while they travel, their surroundings otherwise. */
+final class Scout {
+    private static final long REPLAN_MILLIS = 1000;
+
+    private final Settings settings;
+    private final Motion motion = new Motion();
+    private final IdleRings surroundings;
+    private Deque<ChunkKey> ahead = new ArrayDeque<>();
+    private long nextPlan = Long.MIN_VALUE;
+
+    Scout(Settings settings) {
+        this.settings = settings;
+        this.surroundings = new IdleRings(settings.idleRadius());
+    }
+
+    void follow(PlayerView player, long now) {
+        motion.moveTo(now, player.dimension(), player.x(), player.z());
+        if (!isTravelling()) {
+            ahead.clear();
+            nextPlan = now;
+            surroundings.follow(player);
+        } else if (now >= nextPlan) {
+            nextPlan = now + REPLAN_MILLIS;
+            ahead = new ArrayDeque<>(TravelCone.chunksAhead(player, motion, settings));
+        }
+    }
+
+    boolean isTravelling() {
+        return motion.speed() >= settings.travelSpeed();
+    }
+
+    /** Null when there is nothing left to suggest for now. */
+    ChunkKey next() {
+        return isTravelling() ? ahead.poll() : surroundings.next();
+    }
+}

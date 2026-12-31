@@ -1,0 +1,23 @@
+package io.github.jonatasperaza.outrider.core;
+
+/** Tunable numbers. {@link #defaults()} documents the starting point for each one. */
+public record Settings(
+        int startingLimit,
+        int maxLimit,
+        double speedUpBelowMillis,
+        double slowDownAboveMillis,
+        double freezeMillis,
+        long freezePauseMillis,
+        double heapPauseAbove,
+        double heapResumeBelow,
+        double travelSpeed,
+        double lookAheadSeconds,
+        int corridorHalfWidth,
+        int idleRadius,
+        int idleLimit,
+        double idleBelowMillis) {
+
+    public static Settings defaults() {
+        return new Settings(2, 32, 35, 45, 200, 10_000, 0.85, 0.75, 4, 30, 2, 64, 4, 30);
+    }
+}
