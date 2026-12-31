@@ -38,7 +38,7 @@ final class ServerSensors {
     }
 
     private static PlayerView view(ServerPlayer player, int viewDistance) {
-        String dimension = player.level().dimension().identifier().toString();
+        String dimension = GameVersion.dimensionOf(player.level());
         return new PlayerView(player.getUUID(), dimension, player.getX(), player.getZ(), viewDistance);
     }
 

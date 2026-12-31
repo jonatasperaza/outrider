@@ -1,6 +1,7 @@
 package io.github.jonatasperaza.outrider.core;
 
 /** Walks the square rings around a player, nearest first, and starts over when the player moves away. */
+/** blablabla blebleble blublublu */
 final class IdleRings {
     private static final int BLOCKS_PER_CHUNK = 16;
     private static final int RESTART_DISTANCE = 4;

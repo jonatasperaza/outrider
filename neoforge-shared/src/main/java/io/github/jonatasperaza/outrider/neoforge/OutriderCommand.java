@@ -10,7 +10,6 @@ import com.mojang.brigadier.CommandDispatcher;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
 final class OutriderCommand {
@@ -22,7 +21,7 @@ final class OutriderCommand {
 
     static void register(CommandDispatcher<CommandSourceStack> dispatcher, Supplier<OutriderSession> session) {
         dispatcher.register(literal("outrider")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(GameVersion::isOperator)
                 .then(literal("status").executes(reply(session, OutriderSession::describe)))
                 .then(literal("pause").executes(reply(session, running -> {
                     running.setPaused(true);

@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -49,7 +50,7 @@ final class ConeMap {
     }
 
     void give(ServerPlayer player) {
-        ServerLevel level = player.level();
+        ServerLevel level = (ServerLevel) player.level();
         MapId id = maps.computeIfAbsent(player.getUUID(), uuid -> level.getFreeMapId());
         // Locked, so the game does not draw terrain over it.
         level.setMapData(id, MapItemSavedData.createForClient((byte) 0, true, level.dimension()));
@@ -67,8 +68,8 @@ final class ConeMap {
             MapId id = maps.get(player.getUUID());
             if (id != null && (isMap(player.getMainHandItem(), id) || isMap(player.getOffhandItem(), id))) {
                 Plan plan = outrider.planFor(player.getUUID());
-                draw(player.level().getMapData(id), player, plan);
-                player.sendOverlayMessage(Component.literal("%.0f m/s, %d chunks ahead. %s".formatted(plan.speed(),
+                draw(((ServerLevel) player.level()).getMapData(id), player, plan);
+                GameVersion.showAboveHotbar(player, Component.literal("%.0f m/s, %d chunks ahead. %s".formatted(plan.speed(),
                         plan.ahead().size(), status)));
             }
         }
@@ -79,9 +80,9 @@ final class ConeMap {
     }
 
     private void draw(MapItemSavedData map, ServerPlayer player, Plan plan) {
-        String dimension = player.level().dimension().identifier().toString();
-        int playerX = player.chunkPosition().x();
-        int playerZ = player.chunkPosition().z();
+        String dimension = GameVersion.dimensionOf(player.level());
+        int playerX = SectionPos.blockToSectionCoord(player.getBlockX());
+        int playerZ = SectionPos.blockToSectionCoord(player.getBlockZ());
         int view = server.getPlayerList().getViewDistance();
         Frame frame = Frame.around(playerX, playerZ, plan.ahead().isEmpty() ? IDLE_REACH : view, plan);
         Set<ChunkKey> planned = new HashSet<>(plan.ahead());

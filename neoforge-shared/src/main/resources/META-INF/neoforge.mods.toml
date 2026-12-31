@@ -12,7 +12,7 @@ description='''Generates the terrain ahead of your players and backs off when th
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
-versionRange="[${neo_version},)"
+versionRange="[${neo_minimum},)"
 ordering="NONE"
 side="BOTH"
 

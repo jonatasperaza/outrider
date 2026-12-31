@@ -1,7 +1,5 @@
-plugins {
-    id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.152'
-}
+// Shared by every module under versions/. Each one sets its own versions in gradle.properties.
+apply plugin: 'java-library'
 
 group = mod_group_id
 version = "${mod_version}+${minecraft_version}"
@@ -12,7 +10,7 @@ base {
 
 evaluationDependsOn(':core')
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
 
 repositories {
     mavenCentral()
@@ -20,6 +18,11 @@ repositories {
 
 dependencies {
     implementation project(':core')
+}
+
+sourceSets.main {
+    java.srcDir rootProject.file('neoforge-shared/src/main/java')
+    resources.srcDir rootProject.file('neoforge-shared/src/main/resources')
 }
 
 neoForge {
@@ -59,7 +62,7 @@ jar {
 }
 
 processResources {
-    var values = [mod_id: mod_id, mod_version: mod_version, minecraft_version: minecraft_version, neo_version: neo_version]
+    var values = [mod_id: mod_id, mod_version: mod_version, minecraft_version: minecraft_version, neo_minimum: neo_minimum]
     inputs.properties values
     filesMatching('META-INF/neoforge.mods.toml') {
         expand values

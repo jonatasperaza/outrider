@@ -42,7 +42,7 @@ final class OutriderSession {
         if (ticks++ % DISK_CHECK_TICKS == 0) {
             diskFull = worldFolder.toFile().getUsableSpace() < OutriderConfig.minFreeDiskBytes();
             levels.clear();
-            server.getAllLevels().forEach(level -> levels.put(level.dimension().identifier().toString(), level));
+            server.getAllLevels().forEach(level -> levels.put(GameVersion.dimensionOf(level), level));
         }
         coneMap.tick(describe());
         if (paused || diskFull) {
