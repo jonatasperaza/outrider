@@ -1,0 +1,75 @@
+// Shared by the Fabric modules under versions/. Each one sets its own versions in gradle.properties.
+apply plugin: 'java-library'
+
+group = mod_group_id
+version = "${mod_version}+${minecraft_version}"
+
+base {
+    archivesName = 'outrider-fabric'
+}
+
+evaluationDependsOn(':core')
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    ['fabric-command-api-v2', 'fabric-lifecycle-events-v1'].each {
+        modImplementation fabricApi.module(it, fabric_api_version)
+    }
+    implementation project(':core')
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+sourceSets {
+    main {
+        // The game's own classes have the same names here as in the NeoForge or Forge module for this version.
+        java.srcDirs rootProject.file('game-shared/src/main/java'), rootProject.file('fabric-shared/src/main/java'),
+                rootProject.file("versions/${minecraft_version}/src/game/java")
+        resources.srcDirs rootProject.file('game-shared/src/main/resources'), rootProject.file('fabric-shared/src/main/resources')
+    }
+    test {
+        java.srcDir rootProject.file('fabric-shared/src/test/java')
+    }
+}
+
+loom {
+    accessWidenerPath = rootProject.file('fabric-shared/src/main/resources/outrider.accesswidener')
+    runs {
+        server {
+            server()
+            vmArg '-Xmx2G'
+        }
+    }
+}
+
+test {
+    useJUnitPlatform()
+}
+
+// The core ships inside the mod jar, so players install a single file.
+jar {
+    from project(':core').sourceSets.main.output
+    from rootProject.file('LICENSE')
+}
+
+processResources {
+    var values = [mod_id: mod_id, mod_version: mod_version, minecraft_version: minecraft_version, java_version: java_version,
+                  loader_minimum: loader_minimum]
+    inputs.properties values
+    filesMatching('fabric.mod.json') {
+        expand values
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

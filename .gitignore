@@ -5,3 +5,4 @@ run-client/
 .idea/
 *.iml
 page/videos/
+logs/

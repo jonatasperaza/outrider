@@ -1,0 +1,27 @@
+{
+    "schemaVersion": 1,
+    "id": "${mod_id}",
+    "version": "${mod_version}",
+    "name": "Outrider",
+    "description": "Generates the terrain ahead of your players and backs off when the server gets busy.",
+    "authors": ["jonatasperaza"],
+    "contact": {
+        "homepage": "https://github.com/jonatasperaza/outrider",
+        "sources": "https://github.com/jonatasperaza/outrider",
+        "issues": "https://github.com/jonatasperaza/outrider/issues"
+    },
+    "license": "MIT",
+    "icon": "logo.png",
+    "environment": "*",
+    "entrypoints": {
+        "main": ["io.github.jonatasperaza.outrider.game.OutriderMod"]
+    },
+    "accessWidener": "outrider.accesswidener",
+    "depends": {
+        "fabricloader": ">=${loader_minimum}",
+        "minecraft": "${minecraft_version}",
+        "java": ">=${java_version}",
+        "fabric-lifecycle-events-v1": "*",
+        "fabric-command-api-v2": "*"
+    }
+}
