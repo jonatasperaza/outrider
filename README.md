@@ -8,7 +8,7 @@ Early development. Minecraft 26.1.2 and 1.21.1, NeoForge.
 
 - **While players mine or build**, it slowly generates the area around them.
 - **While they travel**, it follows the curve of their route and generates the next few seconds of it first, then a narrower strip further ahead.
-- **What players can see comes first.** Outrider waits while anybody still has a missing chunk within their view distance. It also halves its work when ticks get long, pauses for 10 seconds after a freeze and stops while memory is short.
+- **What players can see comes first.** Outrider waits while anybody still has a missing chunk within their view distance. It also halves its work when ticks get long, pauses for 10 seconds after a freeze, stops while memory is short and waits while Chunky is running.
 
 It does not make generation faster. On a long flight over new land with a server that can't keep up, you get the same as without it once the prepared area ends.
 

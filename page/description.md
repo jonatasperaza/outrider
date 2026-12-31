@@ -33,7 +33,7 @@ Put it in the server's `mods` folder. Players don't need it.
 ## Staying out of the way
 
 - It waits while any player still has a missing chunk in view.
-- It halves its work when ticks get long, pauses for ten seconds after a freeze and stops while memory is short.
+- It halves its work when ticks get long, pauses for ten seconds after a freeze, stops while memory is short and waits while Chunky is running.
 
 ## Commands
 

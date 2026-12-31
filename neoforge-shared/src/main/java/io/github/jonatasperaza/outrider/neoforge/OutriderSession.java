@@ -16,16 +16,19 @@ import net.minecraft.world.level.storage.LevelResource;
 /** Runs the core against a live server. */
 final class OutriderSession {
     private static final int DISK_CHECK_TICKS = 200;
+    private static final int CHUNKY_CHECK_TICKS = 20;
 
     private final MinecraftServer server;
     private final ServerSensors sensors;
     private final ChunkRequests requests;
     private final Outrider outrider;
     private final ConeMap coneMap;
+    private final ChunkyWatch chunky = new ChunkyWatch();
     private final Path worldFolder;
     private final Map<String, ServerLevel> levels = new HashMap<>();
     private int ticks;
     private boolean diskFull;
+    private boolean chunkyRunning;
     private boolean paused;
 
     OutriderSession(MinecraftServer server) {
@@ -44,8 +47,11 @@ final class OutriderSession {
             levels.clear();
             server.getAllLevels().forEach(level -> levels.put(GameVersion.dimensionOf(level), level));
         }
+        if (ticks % CHUNKY_CHECK_TICKS == 0) {
+            chunkyRunning = chunky.isGenerating(levels.keySet());
+        }
         coneMap.tick(describe());
-        if (paused || diskFull) {
+        if (paused || diskFull || chunkyRunning) {
             return;
         }
         for (ChunkKey chunk : outrider.next(view)) {
@@ -72,7 +78,8 @@ final class OutriderSession {
 
     String describe() {
         Status status = outrider.status();
-        String state = paused ? "paused" : diskFull ? "stopped, disk almost full" : switch (status.brake()) {
+        String state = paused ? "paused" : diskFull ? "stopped, disk almost full"
+                : chunkyRunning ? "waiting for Chunky to finish" : switch (status.brake()) {
             case NONE -> "running";
             case LONG_TICKS -> "slowing down, ticks are long";
             case FREEZE -> "waiting after a freeze";
