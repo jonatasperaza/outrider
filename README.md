@@ -1,4 +1,4 @@
-<img src="page/logo/outrider-logo.png" width="128" alt="Outrider icon" align="right">
+<img src="page/logo/outrider-logo.png" width="128" alt="Outrider icon">
 
 # Outrider
 
