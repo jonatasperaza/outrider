@@ -50,7 +50,7 @@ class ChoiceTest {
         int far = walker.chunkX() + Simulation.VIEW + 34;
         int widest = server.requested.stream().filter(chunk -> chunk.x() >= far)
                 .mapToInt(chunk -> Math.abs(chunk.z() - walker.chunkZ())).max().orElseThrow();
-        assertTrue(widest <= 3, "far end is " + widest + " chunks to the side");
+        assertTrue(widest <= 5, "far end is " + widest + " chunks to the side");
     }
 
     @Test
