@@ -83,6 +83,8 @@ View loaded during an elytra flight in the overworld. With Outrider, the player 
 
 The drop after 30 seconds is the flight leaving the prepared area.
 
+The table is from version 0.1.0. Version 0.2.0 needs less time at base: after two minutes on All the Mods 11 with C2ME, 94% and 95% of the view was loaded 10 to 20 seconds into the flight, against 49% and 60% with 0.1.0 (two runs each).
+
 ## FAQ
 
 **Do players need it?** No. A NeoForge client without Outrider joins normally.
